@@ -1,0 +1,570 @@
+<?php
+
+use App\Models\AssessmentRecord;
+use App\Models\DARecord;
+use App\Models\Employee;
+use App\Models\Invoice;
+use App\Models\Role;
+use App\Models\ScheduleRecord;
+use App\User;
+use App\Services\AnnualReturnUtils;
+use App\Services\AssessmentUtils;
+use App\Services\AuthUitls;
+use App\Services\InvoiceUtils;
+use App\Services\ScheduleUtils;
+use App\Services\TokenGenerator;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Laravel\Passport\Token;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+/**
+ * End test routes
+ * @TODO remove test routes!!!
+ * --------------------------------------
+ */
+
+//  Route::get('hmac-secret', function (Request $request) {
+
+//     $request->validate([
+//         'revenue_head' => 'required|integer',
+//         'InvoiceNumber' => 'required|string',
+//         'PaymentRef' => 'required|string',
+//         'AmountPaid' => 'required|numeric',
+//         'RequestReference' => 'required|string',
+//     ]);
+
+//     $secret = AuthUitls::getCbsHmacSecret($request->revenue_head, $request->AmountPaid);
+//     $mac = AuthUitls::descyptCbsHmacSecret($request->InvoiceNumber, $request->PaymentRef, $request->AmountPaid, $request->RequestReference);
+
+//     return [
+//         'mac' => $mac,
+//     ];
+// });
+
+
+/**
+ * End test routes
+ * --------------------------------------
+ */
+
+/*
+| START machine-to-machine routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/merchant/token/validity', function (Request $request) {
+    return response()->json([
+        'status' => true,
+        'message' => 'Token is valid',
+        'data' => null,
+        'token_valid' => true,
+    ]);
+})->middleware('client');
+
+Route::post('/merchant/invoices', 'MerchantDataController@invoices')->middleware('client');
+Route::post('merchant/invoices/amount-paid', 'MerchantDataController@amountPaid')->middleware('client');
+Route::post('merchant/invoices/merchant-commission', 'MerchantDataController@merchantCommission')->middleware('client');
+
+/*
+| END  machine-to-machine routes
+|--------------------------------------------------------------------------
+*/
+
+// Payment & Invoices Public APIs
+Route::post('payments', 'PaymentController@store');
+Route::post('invoices-search', 'InvoiceController@search');
+
+/**
+ * OTP API
+ */
+
+Route::group(
+    [
+        'prefix' => 'otp'
+    ],
+    function () {
+
+        /**Route for unregistered users OTP */
+        Route::post('send', 'OtpController@sendOtp');
+        Route::post('verify', 'OtpController@verifyOtp');
+
+        /** Route for registered users OTP */
+        Route::post('registered-send', 'RegisteredUserOtpController@sendOtpToRegisteredUser');
+        Route::post('registered-verify', 'RegisteredUserOtpController@verifyRegisteredUserOtp');
+    }
+);
+
+// Individual signup
+Route::post('individual-bvn-availabilty', 'IndividualController@individualBvnVerification');
+Route::post('individual-signup', 'IndividualController@individualSignupForNewUser');
+Route::post('existing-individual-signup', 'IndividualController@individualSignupForExistingUser');
+
+// Auth and Sign up
+Route::group([
+    'prefix' => 'auth'
+], function () {
+
+    // sign up
+    Route::post('signup/step1', 'Auth\SignUpController@registrationStepOne');
+    Route::post('signup', 'Auth\SignUpController@signup');
+    Route::post('signup/resend-signup-email', 'Auth\SignUpController@resendSignUpEmail');
+
+    Route::post('signup/resend-default-password', 'Auth\SignUpController@resendDefaultPassword');
+    Route::get('signup/activate/{token}', 'Auth\SignUpController@confirmAccount');
+    Route::post('signup/password/reset', 'Auth\AuthController@resetDefaultPassword');
+
+    // password routes
+    Route::group([
+        'namespace' => 'Auth',
+        'middleware' => 'api',
+        'prefix' => 'password'
+    ], function () {
+        Route::post('create', 'PasswordResetController@create');
+        Route::get('find/{token}', 'PasswordResetController@find');
+    });
+
+    // login
+    Route::post('login', 'Auth\AuthController@login');
+    Route::post('credentials-verify', 'Auth\AuthController@authVerify');
+
+    // logged in user
+    Route::group([
+        'middleware' => 'auth:api'
+    ], function () {
+        Route::get('logout', 'Auth\AuthController@logout');
+        Route::get('user', 'Auth\AuthController@user');
+    });
+});
+
+Route::post('password/reset', '\App\Http\Controllers\Auth\SignUpController@resetPassword');
+
+// requires authentication
+Route::group([
+    'middleware' => 'auth:api'
+], function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | apply access control to setup routes
+    |
+    | START initial setup routes
+    |--------------------------------------------------------------------------
+    */
+    Route::group(['middleware' => ['role:revenue_super_admin']], function () {
+        Route::get('setup', 'ConfigController@setUp');
+        Route::post('config/create-email-template', 'DefaultEmailController@makeEmailTemplates');
+    });
+    /*
+    | END setup routes
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * START Direct Assessment Routes
+     */
+    Route::group(['middleware' => ['role:individual_user.revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('direct-assessments-list', 'DirectAssessmentController@index');
+        Route::get('direct-assessments/{id}', 'DirectAssessmentController@show');
+        Route::get('direct-assessments-types', 'DirectAssessmentController@assessmentTypes');
+
+        Route::post('direct-assessment-appeals/list', 'DAAppealController@index');
+        Route::get('direct-assessment-appeals/{id}/show', 'DAAppealController@show');
+
+        Route::post('invoices-list/individuals', 'InvoiceController@getIndividualTaxpayerInvoices');
+        Route::post('individuals-list', 'IndividualController@index');
+        Route::get('individuals/{id}/show', 'IndividualController@show');
+
+        Route::post('direct-assessment-schedules/list', 'DAScheduleController@index');
+        Route::get('direct-assessment-schedules/{id}', 'DAScheduleController@show');
+
+    });
+
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('direct-assessments/list', 'DirectAssessmentController@list');
+    });
+
+    Route::group(['middleware' => ['role:revenue_editor.individual_user']], function () {
+        Route::post('direct-assessments', 'DirectAssessmentController@store');
+        Route::post('direct-assessment-update', 'DirectAssessmentController@update');
+        Route::post('direct-assessment-appeals', 'DAAppealController@store');
+
+        Route::post('create-declaration', 'IndividualAssessmentDeclarationController@store');
+
+        Route::post('individuals-update', 'IndividualController@update');
+    });
+
+    Route::group(['middleware' => ['role:revenue_manager']], function () {
+        Route::post('direct-assessment-appeals/verdict', 'DAAppealController@passVerdict');
+        Route::post('direct-assessments/create', 'DirectAssessmentController@adminCreateAssessment');
+
+        Route::post('tax-certificates-create', 'TaxCertificateController@store');
+    });
+
+    /**
+    * END Direct Assessment Routes
+    */
+    
+    // users
+    Route::post('users/update', 'UserController@update');
+    Route::get('editors-check', 'CorporateController@editors');
+
+    Route::post('taxes-paid', 'DashboardController@taxPaid');
+    Route::post('reminders', 'DashboardController@reminders');
+    Route::post('invoices-paid-unpaid', 'InvoiceController@paidUnpaidInvoices');
+
+    Route::post('paye-payments', 'InvoiceController@payePayments');
+
+    Route::post('penalties', 'DashboardController@penalties');
+
+    // dashboard - individual taxpayer
+    Route::group(['middleware' => ['role:individual_user']], function () {
+        Route::post('dashboard-individual', 'DashboardController@individualDashboard');
+        Route::post('reminders/individual', 'DashboardController@remindersIndividual');
+    });
+
+    // dashboard - self-service portal
+    Route::group(['middleware' => ['role:corporate_manager.corporate_editor.corporate_viewer']], function () {
+        Route::post('dashboard', 'DashboardController@payeSelfServiceHome');
+    });
+
+    // admin access only
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('tax-certificates', 'TaxCertificateController@index');
+        Route::get('tax-certificates/{id}', 'TaxCertificateController@show');
+
+        // dashboard - tax office admins portal
+        Route::post('dashboard-admin', 'DashboardController@taxOfficeHome');
+        Route::post('taxpayer-types', 'DashboardController@taxpayerTypes');
+        Route::post('payment-channels', 'DashboardController@paymentChannels');
+
+        Route::post('revenue-streams', 'DashboardController@revenueStreams');
+        Route::post('revenue-streams-yearly', 'DashboardController@revenueStreamsYearly');
+        Route::post('revenue-streams-tax-office', 'DashboardController@revenueStreamsByTaxOffice');
+
+        Route::post('user-agent', 'DashboardController@userAgent');
+        Route::post('revenue-daily', 'DashboardController@revenueDaily');
+        Route::post('active-taxpayers', 'DashboardController@mostActiveTaxpayers');
+
+        Route::get('recent-corporates', 'CorporateController@getRecentCorporates');
+    });
+
+    // all except viwers
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.corporate_manager.corporate_editor.individual_user']], function () {
+        Route::post('todos', 'TodoController@store');
+        Route::post('todos-list', 'TodoController@index');
+        Route::get('todos/{id}', 'TodoController@show');
+        Route::post('todos/update', 'TodoController@update');
+        Route::post('todos/delete', 'TodoController@delete');
+    });
+
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.corporate_manager']], function () {
+        Route::get('timelines', 'TimelineController@index');
+        Route::get('timelines/{id}', 'TimelineController@show');
+    });
+
+    // Super admin access only
+    Route::group(['middleware' => ['role:revenue_super_admin']], function () {
+        Route::delete('users/delete/{id}', 'UserController@deleteRevenueManager');
+        Route::post('tasks/execute', 'ScheduledTaskController@execute');
+        Route::post('tasks/list', 'ScheduledTaskController@index');
+        Route::get('tasks/{id}', 'ScheduledTaskController@show');
+
+        /*
+        | START machines routes
+        |--------------------------------------------------------------------------
+        */
+        Route::post('make-client', 'MachineAuthController@makeClient');
+        /*
+        | END  machines routes
+        |--------------------------------------------------------------------------
+        */
+    });
+
+    // Revenue manager and corporate manager access only
+    Route::group(['middleware' => ['role:revenue_manager.corporate_manager']], function () {
+        Route::delete('users/{id}', 'UserController@deleteUser');
+    });
+
+    Route::group(['middleware' => ['role:corporate_manager.revenue_super_admin.revenue_manager']], function () {
+
+        // user
+        Route::post('users', 'UserController@store');
+    });
+
+    Route::group(['middleware' => ['role:revenue_manager']], function () {
+
+        // annual-return-assessments approve
+        Route::post('annual-return-assessments-approve', 'AnnualReturnController@approve');
+    });
+
+    Route::group(['middleware' => ['role:corporate_manager.revenue_editor.revenue_manager.individual_user']], function () {
+
+        // assessment
+        Route::post('assessments', 'AssessmentController@store');
+
+        // invoices
+        Route::post('invoices', 'InvoiceController@store');
+
+        // annual-return-assessments
+        Route::post('annual-return-assessments', 'AnnualReturnController@store');
+
+        //  Approve annual file projection
+        Route::post('projections/approve', 'FileProjectionDataController@approve');
+    });
+
+    // Corporate editor, revenue editor and revenue manager role acceess
+    Route::group(['middleware' => ['role:corporate_editor.revenue_editor']], function () {
+        // Create annual file projection
+        Route::post('projections', 'FileProjectionController@store');
+    });
+
+    // editor access
+    Route::group(['middleware' => ['role:corporate_editor.revenue_editor']], function () {
+
+        // employees
+        Route::post('employees', 'EmployeeController@store');
+        Route::post('employees/import/{corporateId?}', 'EmployeeController@import');
+        Route::post('employees/update', 'EmployeeController@update');
+        Route::post('employees/delete', 'EmployeeController@destroy');
+        Route::post('employees/restore', 'EmployeeController@restore');
+
+        Route::post('annual-return-records/delete', 'AnnualReturnUploadController@destroy');
+        Route::post('annual-return-records/update', 'AnnualReturnUploadController@update');
+
+        // Annual Returns
+        Route::post('annual-return-schedules/import', 'AnnualReturnScheduleController@import');
+    });
+
+    // all revenue roles
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('corporates-list', 'CorporateController@index');
+        Route::post('child-corporates', 'CorporateController@childCorporates');
+    });
+
+    // revenue board access
+    Route::group(['middleware' => ['role:revenue_editor.revenue_manager']], function () {
+        // reassessment
+        Route::post('reassessments', 'ReassessmentController@store');
+        Route::post('reassessments/update', 'ReassessmentController@update');
+        Route::post('direct-assessment-schedules', 'DAScheduleController@forward');
+    });
+
+    // revenue manager access
+    Route::group(['middleware' => ['role:revenue_manager']], function () {
+        // reassessment
+        // Route::post('reassessments-approve', 'ReassessmentController@issueReassessment');
+        Route::post('reassessment-appeals-approve', 'ReassessmentAppealController@approve');
+    });
+
+    // revenue editor, corporate manager access
+    Route::group(['middleware' => ['role:revenue_editor.corporate_manager']], function () {
+        // corporate
+        Route::post('corporates', 'CorporateController@store');
+        Route::post('corporates/update', 'CorporateController@update'); 
+    });
+
+    // revenue editor access
+    Route::group(['middleware' => ['role:revenue_editor']], function () {
+        Route::post('corporates/import', 'CorporateController@import');
+
+        Route::post('individuals/create', 'IndividualController@create');
+        Route::post('individuals/import', 'IndividualController@importIndividualTaxpayers');
+
+    });
+
+    // editor and manager access
+    Route::group(['middleware' => ['role:revenue_editor.revenue_manager.corporate_editor.corporate_manager']], function () {
+        // schedules
+        Route::post('schedules/forward', 'ScheduleController@forward');
+
+        // annual returns
+        Route::post('annual-return-schedules/forward', 'AnnualReturnScheduleController@forward');
+
+        // Forward annual file projection
+        Route::post('projections/forward', 'FileProjectionDataController@forward');
+    });
+
+    // editor and manager access
+    Route::group(['middleware' => ['role:revenue_manager.revenue_editor.corporate_editor.corporate_manager']], function () {
+        // reassessment appeals
+        Route::post('reassessment-appeals', 'ReassessmentAppealController@forward');
+    });
+
+    // Individual and revenue access
+    Route::group(['middleware' => ['role:individual_user.revenue_editor.revenue_manager']], function () {
+        // Individual Assessment Declaration API
+        Route::post('update-declaration', 'IndividualAssessmentDeclarationController@updateDeclaration');
+        Route::post('get-declaration', 'IndividualAssessmentDeclarationController@getDeclaration');
+    });
+
+    // Schedule
+    Route::get('schedules/forward/options', 'ScheduleController@scheduleForwadingValues');
+    Route::post('schedules-list', 'ScheduleController@index');
+    Route::post('schedules/list', 'ScheduleController@list');
+    Route::get('schedules/{id}', 'ScheduleController@show');
+
+    // Get office manager users
+    Route::get('users/office-manager', 'UserController@getAllOfficeManagerUser');
+    Route::get('users/office-manager/{id}', 'UserController@getSingleOfficeManagerDetails');
+
+    // File Projection API
+    Route::get('projections', 'FileProjectionController@getProjections');
+    Route::post('projections/approvedList', 'FileProjectionDataController@getApprovedProjections');
+    Route::post('projections/approvedRecord', 'FileProjectionDataController@getApprovedProjectionsRecord');
+    Route::post('projections/unApprovedList', 'FileProjectionController@getUnapprovedProjections');
+    Route::post('projections/unApprovedRecord', 'FileProjectionController@getUnapprovedProjectionRecord');
+    Route::get('projections/approved/{id}', 'FileProjectionDataController@getSingleApprovedProjection');
+    Route::get('projections/corporates', 'FileProjectionDataController@getApprovedProjectionsByCorporates');
+    Route::get('projections/{id}', 'FileProjectionController@singleProjection');
+    Route::post('projections-by-corporates', 'FileProjectionController@getAllProjectionsByCorporates');
+
+    // Audit Trail
+    Route::get('audit-trail', 'AuditTrailController@index');
+    Route::get('audit-trail/recent', 'AuditTrailController@getRecentActivityLogCorporateWise');
+
+    // user
+    Route::post('users-list', 'UserController@index');
+    Route::post('users-search', 'UserController@search');
+    Route::get('users/{id}', 'UserController@show');
+    Route::get('users/email/unverified', 'UserController@getUsersUnverifiedEmail');
+    Route::get('users/email/unverified/{id}', 'UserController@getSingleUnverifiedEmail');
+    Route::post('users/update-email', 'UserController@updateUserAndCorporateEmail');
+
+    // corporates
+    Route::get('corporates/{id}', 'CorporateController@show');
+    Route::get('corporates/{id}/home', 'CorporateController@home');
+    // Route::get('corporates/{id}', 'CorporateController@singleCorporate');
+
+    // employees
+    Route::post('employees-list', 'EmployeeController@index');
+    Route::get('employees/{id}', 'EmployeeController@show');
+    Route::post('employees-deleted', 'EmployeeController@deleted');
+
+    // Change password
+    Route::post('users/change-password', '\App\Http\Controllers\Auth\SignUpController@changePassword');
+
+    // Image File Upload API
+    Route::post('file/upload', 'FileController@fileUpload');
+
+    // assessment
+    Route::post('assessments-list', 'AssessmentController@index');
+    Route::post('assessments/list', 'AssessmentController@list');
+    Route::post('assessments-search', 'AssessmentController@search');
+    Route::get('assessments/{id}', 'AssessmentController@show');
+
+    // invoice
+    Route::post('invoices-list', 'InvoiceController@index');
+    Route::get('invoices/{id}', 'InvoiceController@show');
+
+    // invoice
+    Route::post('payments-list', 'PaymentController@index');
+    Route::post('payments-list/individual', 'PaymentController@paymentsIndividualTaxpayer');
+    Route::post('individuals/paye', 'PaymentController@individualPaye');
+
+    Route::post('payments/list', 'PaymentController@list');
+    Route::get('payments/{id}', 'PaymentController@show');
+
+    // transactions
+    Route::group(['middleware' => ['role:individual_user.revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+    Route::post('transactions/list', 'PaymentController@transactionHistoryList');
+    Route::post('transactions-list', 'PaymentController@transactionHistory');
+    Route::post('transactions-list/individual', 'PaymentController@transactionsIndividuals');
+
+    Route::post('transactions-recent', 'PaymentController@recentTransactions');
+    Route::get('transactions/{id}', 'PaymentController@transaction');
+    });
+
+    // reassessment
+    Route::post('reassessments-list', 'ReassessmentController@index');
+    Route::post('reassessments/list', 'ReassessmentController@list');
+    Route::get('reassessments/{id}', 'ReassessmentController@show');
+
+    // reassessment appeals
+    Route::post('reassessment-appeals-list', 'ReassessmentAppealController@index');
+    Route::post('reassessment-appeals/list', 'ReassessmentAppealController@list');
+    Route::get('reassessment-appeals/{id}', 'ReassessmentAppealController@show');
+
+    // annual return
+    Route::post('annual-return-uploads', 'AnnualReturnScheduleController@annualReturnUploads');
+    Route::post('annual-return-schedules-list', 'AnnualReturnScheduleController@index');
+    Route::post('annual-return-schedules/list', 'AnnualReturnScheduleController@list');
+    Route::get('annual-return-schedules/{id}', 'AnnualReturnScheduleController@show');
+
+    // annual-return-assessments
+    Route::post('annual-assessments', 'AnnualReturnController@index');
+    Route::post('annual-assessments/list', 'AnnualReturnController@list');
+    Route::post('annual-return-assessments-search', 'AnnualReturnController@search');
+    Route::get('annual-return-assessments/{id}', 'AnnualReturnController@show');
+
+    // Send notification email to corporates yet to pay
+    Route::post('notification/pending-payment', 'AssessmentController@pendingAssessmentPaymentNotification');
+
+    // Payment history
+    Route::post('payment', 'PaymentHistoryController@store');
+    Route::post('payment/history', 'PaymentHistoryController@index');
+    Route::post('payment/single', 'PaymentHistoryController@singlePaymentHistory');
+
+    // FAQ
+    Route::post('faqs', 'FaqController@store');
+    
+    // DASHBOARD API's
+    Route::post('dashboard/yearly-taxpaid', 'DashboardController@yearlyTaxPaid');
+    
+// Reminder
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('reminder', 'ReminderController@index');
+        Route::get('reminder/{id}', 'ReminderController@show');
+        Route::post('reminder/resend-reminder-email/{reminder_id}', 'ReminderController@resendReminderEmail');
+    });
+    
+//     All individual paye apyments for admin access only
+    Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor.revenue_viewer']], function () {
+        Route::post('individuals/paye-payments', 'PaymentController@individualPayePayments');
+    });
+});
+
+// Forgot password
+Route::post('users/forgot-password', '\App\Http\Controllers\Auth\SignUpController@forgotPassword');
+
+// role
+Route::get('applications/{id}/roles', 'RoleController@applicationRoles')->name('app.roles');
+Route::get('roles', 'RoleController@index')->name('roles');
+
+// industry sectors, tax offices, economic activities
+Route::get('industry-sectors', 'IndustrySectorController@index');
+Route::get('tax-offices', 'TaxOfficeController@index');
+Route::get('economic-activities', 'EconomicActivityController@index');
+Route::get('company-types', 'CompanyTypeController@index');
+
+Route::get('applications', 'ConfigController@applications');
+Route::get('taxpayer-types', 'ConfigController@taxpayerTypes');
+
+// FAQ
+Route::get('faqs', 'FaqController@index');
+Route::get('faqs/category', 'FaqController@getFaqByCategory');
+
+// Contact us
+Route::post('contact', 'ContactUsController@store');
+
+// Newsletter subscription
+Route::post('newsletter/subscribe', 'NewsLetterSubscriptionController@subscribeToNewsLetter');
+Route::get('newsletter/unsubscribe', 'NewsLetterSubscriptionController@unsubscribeToNewsLetter');
+Route::post('newsletter/send', 'NewsLetterSubscriptionController@sendNewsLetter');
+
+//postalcodes and state
+Route::get('setup-postal-codes', 'ConfigController@setUpPostalCodes');
+Route::get('postalcodes', 'PostalcodeController@getPostalCodes');
+
