@@ -428,6 +428,7 @@ class MDAsMasterDataController extends Controller
             'mda_revenue_subhead_item_code' => ['required','string','unique:m_d_a_revenue_subhead_items,mda_revenue_subhead_item_code'],
                 
             'mda_revenue_subhead_item_name' => ['required','string'],
+            "revenue_type_id" => ['required',"integer"]
         ]);
 
         try{
@@ -465,6 +466,8 @@ class MDAsMasterDataController extends Controller
         $subHeadItem->mda_revenue_subhead_item_code = $request->mda_revenue_subhead_item_code;
         
         $subHeadItem->mda_revenue_subhead_item_name = $request->mda_revenue_subhead_item_name;
+        
+        $subHeadItem->revenue_type_id = $request->revenue_type_id;
        
         
         if($subHeadItem->save()){
