@@ -63,3 +63,4 @@ class AddSomeColumnsToMDAItemMappings extends Migration
         });
     }
 }
+
