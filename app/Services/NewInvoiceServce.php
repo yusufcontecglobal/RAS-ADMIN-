@@ -559,9 +559,13 @@ class NewInvoiceServce
             'phone'=>['nullable',"string","exists:users,phone"],
             'taxpayer_id'=>['nullable',"string"],
             'assessment_id'=>['nullable',"string"],
+            'invoice_number'=>['nullable',"string","exists:invoices,invoice_number"],
             "per_page" => ['nullable',"integer"]
         ],
-        ["phone.exists" => "Invalid phone number provided"]
+        [
+            "phone.exists" => "Invalid phone number provided",
+            "invoice_number.exists" => "Invalid invoice number provided"
+        ]
     );
         try {
             $taxpayerData =null;
@@ -579,7 +583,24 @@ class NewInvoiceServce
             $stampdutyAssessment =null;
            
             // The logic is to get taxpayer data and use same to check the invoices table and return all invoices related to that taxpayer that still has pending payments
-            if($request->filled("assessment_id")){//we need to go through all the assessments tables to know which will have a matching id
+                if($request->filled("invoice_number")){
+                    $invoiceData = DB::table("invoices")->where(['invoice_number' => $request->invoice_number])->whereRaw("amount_due > amount_paid")
+                    ->leftJoin("corporates","corporates.taxpayer_id","invoices.payer_id")
+                    ->leftJoin("individuals","individuals.taxpayer_id","invoices.payer_id")
+                    ->select(
+                    "invoices.invoice_number",
+                    'invoices.amount_paid',
+                    DB::raw('invoices.amount_due - invoices.amount_paid as amount_due'),
+                    'invoices.payment_status',
+                    'invoices.description',
+                    'invoices.payer_id as taxpayer_id',
+                    'invoices.phone_number',
+                    'invoices.email',
+                    DB::raw($this->cases()), 
+                    DB::raw($this->corporatesAndIndividualsCase()),
+                );
+            }
+            elseif($request->filled("assessment_id")){//we need to go through all the assessments tables to know which will have a matching id
                 $assessmentID = $request->assessment_id;
                 $assessmentIDKeyToBereturned="";
                 $primaryKeyId ="";
