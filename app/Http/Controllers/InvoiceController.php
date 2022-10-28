@@ -1290,9 +1290,14 @@ class InvoiceController extends Controller
             
         }
         
-        public function searchInvoiceFromListOfInputs(Request $request)
-        {
-            $newInvoiceService = new NewInvoiceServce();
-            return $newInvoiceService->searchInvoiceFromListOfInputs($request);
-        }
+    public function searchInvoiceFromListOfInputs(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->searchInvoiceFromListOfInputs($request);
+    }
+    public function getMultipleAssessmentsDetailsForPaymentSelection(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->getMultipleAssessmentsDetailsForPaymentSelection($request);
+    }
 }

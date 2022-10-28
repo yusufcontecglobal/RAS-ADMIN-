@@ -870,3 +870,4 @@ Route::post('payments/cbs-payment-notification', 'PaymentController@handleCbsPay
 Route::post('send_data_to_cbs', 'InvoiceController@sendInvoiceDataToCBS');
 
 Route::post('get_assessment/lists/for_payment', 'InvoiceController@getAssessmentDetailsForPaymentSelection');
+Route::post('get/multiple/assessment/lists/for_payment', 'InvoiceController@getMultipleAssessmentsDetailsForPaymentSelection');
