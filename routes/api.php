@@ -861,7 +861,11 @@ Route::any('/get_cbs_token', "InvoiceController@sendInvoiceDataToCBS");
 Route::any('/callback', [PaymentController::class, "getPayments"]);
 
 Route::post('payments/records',"PaymentController@createPaymentRecords");
+
+// Search for invoice
 Route::post('invoices/homescreen/search', 'InvoiceController@searchInvoiceFromListOfInputs');
+
+Route::post('invoices/homescreen/remitta/search', 'InvoiceController@remittaSearchInvoiceFromListOfInputs');
 
 
 Route::post('payments', 'PaymentController@processPaymentOnCBS');

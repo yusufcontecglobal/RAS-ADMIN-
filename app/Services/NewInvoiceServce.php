@@ -899,6 +899,16 @@ class NewInvoiceServce
             END
         ) AS assessment_name';
     }
+    /**This function is meant to return cases for all assessments so we can dynamicaly get their name */
+    private function remittaCorporatesAndIndividualsCase()
+    {
+        return '(
+            CASE
+             WHEN corporates.taxpayer_id is not null THEN corporates.company_name
+             WHEN individuals.taxpayer_id is not null THEN individuals.first_name
+            END
+        ) AS taxpayerName';
+    }
 
     private function checkForMaxAmountDue($invoice,$itemId,$amount):array
     {
@@ -958,16 +968,50 @@ class NewInvoiceServce
         $responseMessage = "";
         $error = null;
         $status = false;
+        
         $request->validate(['invoice_number'=>['required',"array",'min:1']]);
         try {
 
             $invoiceNumber = $request->invoice_number;
-            $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumber)->get();
+            $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumber)
+            ->select(
+                "invoices.payer_id as taxpayerID",
+                "invoices.assessment_id",
+                "invoices.reassessment_id",
+                "invoices.wht_assessment_id",
+                "invoices.mda_assessment_id",
+                "invoices.direct_assessment_id",
+                "invoices.stamp_duty_assessment_id",
+                "invoices.capital_gain_assessment_id",
+                "invoices.land_use_charge_assessment_id",
+                "invoices.business_premise_assessment_id",
+                "invoices.id as invoiceID",
+                "invoices.invoice_number as invoiceNumber",
+                "invoices.payment_status as paymentStatus",
+                "invoices.amount_due as amountDue",
+                "invoices.amount_paid as amountPaid",
+                "invoices.description as description",
+                "invoices.email as emailAddress",
+                "invoices.phone_number as phoneNumber",
+            )->get();
+
             $revenueStreamData =[];
-            $formatedInvoiceData =new stdClass;
 
             if ($invoiceRecords) {
                foreach($invoiceRecords as $invoiceData){
+
+
+                $payerID = $invoiceData->taxpayerID;
+                if (substr($payerID, 0, 3) == TaxpayerType::CMP) {
+                    $taxpayerRecords = Corporate::where(['taxpayer_id' => $payerID])->first();
+                    $taxpayerName = $taxpayerRecords->company_name;
+                    $invoiceData->nameOnInvoice = $taxpayerName;
+                }
+                if (substr($payerID, 0, 3) == TaxpayerType::IND) {
+                    $taxpayerRecords = Individual::where(['taxpayer_id' => $payerID])->first();
+                    $taxpayerName = $taxpayerRecords->first_name . " " . $taxpayerRecords->surname;
+                    $invoiceData->nameOnInvoice = $taxpayerName;
+                }
 
                    if ($invoiceData->wht_assessment_id !==0 && $invoiceData->wht_assessment_id !==null) {
                        $revenueStream = WHTAssessment::find($invoiceData->wht_assessment_id);
@@ -980,10 +1024,10 @@ class NewInvoiceServce
                            "wht_assessment_records.itemAmountPaid"
                        )->get();
 
-                       
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       array_push($revenueStreamData,$data);
+                       unset($invoiceData->direct_assessment_id);
+
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                      }
     
                    if ($invoiceData->direct_assessment_id !==0 && $invoiceData->direct_assessment_id !==null) {
@@ -997,9 +1041,9 @@ class NewInvoiceServce
                            "direct_assessments.id as itemId",
                            "individuals.first_name as itemName"
                        )->get();
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       array_push($revenueStreamData,$data);
+                   
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                      }
                    
                      if ($invoiceData->capital_gain_assessment_id !==0 && $invoiceData->capital_gain_assessment_id !==null) {
@@ -1024,9 +1068,9 @@ class NewInvoiceServce
                            "capital_gain_assessments.id as itemId"
                        )->get();
 
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       array_push($revenueStreamData,$data);
+                    
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                     }
     
                    if ($invoiceData->business_premise_assessment_id !==0 && $invoiceData->business_premise_assessment_id !==null) {
@@ -1042,9 +1086,9 @@ class NewInvoiceServce
                            "business_premiss_assessments.id itemId",
                            "business_premiss_assessments.amount_paid as itemAmountPaid",
                        )->get();
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       array_push($revenueStreamData,$data);
+                    
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                      }
     
                    if ($invoiceData->assessment_id !==0 && $invoiceData->assessment_id !==null) {
@@ -1061,9 +1105,9 @@ class NewInvoiceServce
                            "monthly_assessments.id as itemId",
                            "monthly_assessments.amount_paid ad itemAmountPaid",
                        )->get();
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       array_push($revenueStreamData,$data);
+                    
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                      }
                    if ($invoiceData->reassessment_id !==0 && $invoiceData->reassessment_id !==null) {
                       
@@ -1079,12 +1123,13 @@ class NewInvoiceServce
                            "reassessments.id as itemId",
                            "reassessments.amount_paid as itemAmountPaid",
                        )->get();
-                       $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-                       $formatedInvoiceData->items = $revenueStreamItem;
-                       array_push($revenueStreamData,$data);
+                    
+                       $invoiceData->items = $revenueStreamItem;
+                       array_push($revenueStreamData,$invoiceData);
                     }
     
                    if ($invoiceData->stamp_duty_assessment_id !==0 && $invoiceData->stamp_duty_assessment_id !==null) {
+                    
                        $revenueStream = StampDutyAssessment::find($invoiceData->stamp_duty_assessment_id);
                        $revenueStreamItem = DB::table("stamp_duty_assessment_records")
                        ->where([
@@ -1098,11 +1143,8 @@ class NewInvoiceServce
                            "stamp_duty_instrument_types.instrument_type as itemName"
                         )->get();
 
-                        $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-
-                        $formatedInvoiceData->items = $revenueStreamItem;
-
-                        array_push($revenueStreamData,$data);
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
 
                     }
                    
@@ -1131,14 +1173,12 @@ class NewInvoiceServce
                                "m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name as itemName",
                            )->get();
 
-                           $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
-
-                           $formatedInvoiceData->items = $revenueStreamItem;
-
-                            array_push($revenueStreamData,$data);
+                        $invoiceData->items = $revenueStreamItem;
+                            array_push($revenueStreamData,$invoiceData);
                      }
     
                    if ($invoiceData->land_use_charge_assessment_id !==0 && $invoiceData->land_use_charge_assessment_id !==null) {
+                   
                        $revenueStream = LandUseChargeAssessment::find($invoiceData->land_use_charge_assessment_id);
                        $revenueStreamItem = DB::table("land_use_charge_assessment_records")->where([
                            "land_use_charge_assessment_id" => $revenueStream->land_use_charge_assessment_id
@@ -1150,14 +1190,22 @@ class NewInvoiceServce
                                "land_use_charge_assessment_records.id as itemId",
                                "land_use_charge_assessment_types.land_rate_type as itemName"
                            )->get();
-                           
-                           
-                           $data = $this->formatInvoiceOutput($invoiceData,$formatedInvoiceData);
 
-                           $formatedInvoiceData->items = $revenueStreamItem;
+                           $invoiceData->items = $revenueStreamItem;
 
-                            array_push($revenueStreamData,$data);
-                     }                
+                            array_push($revenueStreamData,$invoiceData);
+                     } 
+                     
+                    //  we don't need to send this information to Remitta
+                     unset($invoiceData->direct_assessment_id);
+                     unset($invoiceData->land_use_charge_assessment_id);
+                     unset($invoiceData->capital_gain_assessment_id);
+                     unset($invoiceData->business_premise_assessment_id);
+                     unset($invoiceData->stamp_duty_assessment_id);
+                     unset($invoiceData->mda_assessment_id);
+                     unset($invoiceData->wht_assessment_id);
+                     unset($invoiceData->reassessment_id);
+                     unset($invoiceData->assessment_id);
                }
                 
                   //   Now check if all items are to be paid or a few was selected 
@@ -1182,31 +1230,225 @@ class NewInvoiceServce
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getAssessmentDetailsForPaymentSelection'));
         return $res;
     }
-
-    private function formatInvoiceOutput($invoiceData,object $formatedInvoiceData){
-
-        $formatedInvoiceData->invoiceNumber = $invoiceData->invoice_number;
-        $formatedInvoiceData->invoiceID = $invoiceData->id;
-        $formatedInvoiceData->paymentStatus = $invoiceData->payment_status;
-        $formatedInvoiceData->amountDue = $invoiceData->amount_due;
-        $formatedInvoiceData->amountPaid = $invoiceData->amount_paid;
-        $formatedInvoiceData->description = $invoiceData->description;
-        $formatedInvoiceData->emailAddress = $invoiceData->email;
-        $formatedInvoiceData->phoneNumber = $invoiceData->phone_number;
-        
-        $payerID = $invoiceData->payer_id;
-        if (substr($payerID, 0, 3) == TaxpayerType::CMP) {
-            $taxpayerRecords = Corporate::where(['taxpayer_id' => $payerID])->first();
-            $taxpayerName = $taxpayerRecords->company_name;
-        }
-        if (substr($payerID, 0, 3) == TaxpayerType::IND) {
-            $taxpayerRecords = Individual::where(['taxpayer_id' => $payerID])->first();
-            $taxpayerName = $taxpayerRecords->first_name . " " . $taxpayerRecords->surname;
-        }
-        
-        $formatedInvoiceData->nameOnInvoice = $taxpayerName;
-        return $formatedInvoiceData;
-    }
+   
+     /**This is to get the invoices base on a search parameters */
+     public function remittaSearchInvoiceFromListOfInputs(Request $request)
+     {
+         $IND = "IND";
+         $CMP = "CMP";
+         $INDAppID = 3;
+         $CMPAppID = 1;
+         $responseData = null;
+         $responseMessage = "";
+         $error = null;
+         $status = false;
+         $request->validate([
+             'phone'=>['nullable',"string","exists:users,phone"],
+             'taxpayer_id'=>['nullable',"string"],
+             'assessment_id'=>['nullable',"string"],
+             'invoice_number'=>['nullable',"string","exists:invoices,invoice_number"],
+             "per_page" => ['nullable',"integer"]
+         ],
+         [
+             "phone.exists" => "Invalid phone number provided",
+             "invoice_number.exists" => "Invalid invoice number provided"
+         ]
+     );
+         try {
+             $taxpayerData =null;
+             $invoiceData =null;
+             $taxpayerSubString ='';
+             $taxpayerData =null;
+             $taxpayerDataFromPhone =null;
+             $whtAssessment=null;
+             $monthlyAssessment =null;
+             $mdaAssessment =null;
+             $capitalGainAssessment =null;
+             $businessPremiseAssessment =null;
+             $landuseChargeAssessment = null;
+             $directAssessment =null;
+             $stampdutyAssessment =null;
+            
+             // The logic is to get taxpayer data and use same to check the invoices table and return all invoices related to that taxpayer that still has pending payments
+                 if($request->filled("invoice_number")){
+                     $invoiceData = DB::table("invoices")->where(['invoice_number' => $request->invoice_number])->whereRaw("amount_due > amount_paid")
+                     ->leftJoin("corporates","corporates.taxpayer_id","invoices.payer_id")
+                     ->leftJoin("individuals","individuals.taxpayer_id","invoices.payer_id")
+                     ->select(
+                     "invoices.invoice_number as invoiceNumber",
+                     'invoices.amount_paid as amountPaid',
+                     DB::raw('invoices.amount_due - invoices.amount_paid as amountDue'),
+                     'invoices.payment_status as paymentStatus',
+                     'invoices.description',
+                     'invoices.payer_id as taxpayerId',
+                     'invoices.phone_number as phoneNumber',
+                     'invoices.email as emailAddress',
+                     DB::raw($this->cases()), 
+                     DB::raw($this->remittaCorporatesAndIndividualsCase()),
+                 );
+             }
+             elseif($request->filled("assessment_id")){//we need to go through all the assessments tables to know which will have a matching id
+                 $assessmentID = $request->assessment_id;
+                 $assessmentIDKeyToBereturned="";
+                 
+                 $whtAssessment = WHTAssessment::where(['wht_assessment_id' =>$assessmentID])->first();
+                 $stampdutyAssessment = StampDutyAssessment::where(['stamp_duty_assessment_id' =>$assessmentID])->first();
+                 $businessPremiseAssessment = BusinessPremissAssessment::where(['business_premise_assessment_id' =>$assessmentID])->first();
+                 $landuseChargeAssessment = LandUseChargeAssessment::where(['land_use_charge_assessment_id' =>$assessmentID])->first();
+                 $capitalGainAssessment = CapitalGainAssessment::where(['capital_gain_assessment_id' =>$assessmentID])->first();
+                 $directAssessment = DirectAssessment::where(['assessment_id' =>$assessmentID])->first();
+                 $monthlyAssessment = Assessment::where(['assessment_id' =>$assessmentID])->first();
+                 $mdaAssessment = MDAAssessment::where(['mda_assessment_id' =>$assessmentID])->first();
+                 // Note: Reassessment can not be searched using assessment id
+             
+ 
+                 // Check which assessment will return data and use same to get the taxpayer information
+                 if(!is_null($landuseChargeAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['land_use_charge_assessment_id' => $landuseChargeAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "land_use_charge_assessment_id";
+                 }
+                 else if(!is_null($businessPremiseAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['business_premise_assessment_id' => $businessPremiseAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "business_premise_assessment_id";
+                     
+                 }
+             
+                 else if(!is_null($mdaAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['mda_assessment_id' => $mdaAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "mda_assessment_id";
+                     
+                 }
+                elseif(!is_null($monthlyAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['assessment_id' => $monthlyAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "assessment_id";
+                 }
+                 else if(!is_null($directAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['direct_assessment_id' => $directAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "direct_assessment_id";
+                 }
+                 else if(!is_null($whtAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['wht_assessment_id' => $whtAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "wht_assessment_id";
+                 }
+                 
+                 elseif(!is_null($stampdutyAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['stamp_duty_assessment_id' => $stampdutyAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "stamp_duty_assessment_id";
+                 }
+ 
+                 elseif(!is_null($capitalGainAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['capital_gain_assessment_id' => $capitalGainAssessment->id])->whereRaw("amount_due > amount_paid");
+                     $assessmentIDKeyToBereturned = "capital_gain_assessment_id";
+                 }
+                 else{
+                     $responseMessage = "Invalid assessment id provided";
+                     $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                     write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+                     return $res;
+                 }
+ 
+                 $invoiceData = $invoiceData
+                 ->leftJoin("corporates","corporates.taxpayer_id","invoices.payer_id")
+                 ->leftJoin("individuals","individuals.taxpayer_id","invoices.payer_id")
+                 ->select(
+                 "invoices.invoice_number as invoiceNumber",
+                 'invoices.amount_paid as amountPaid',
+                 DB::raw('invoices.amount_due - invoices.amount_paid as amountDue'),
+                 'invoices.payment_status as paymentStatus',
+                 'invoices.description',
+                 'invoices.payer_id as taxpayerId',
+                 'invoices.phone_number as phoneNumber',
+                 'invoices.email as emailAddress',
+                 "invoices.$assessmentIDKeyToBereturned as assessment_id",
+                 DB::raw($this->remittaCorporatesAndIndividualsCase()),
+                 );
+                 
+             }
+             else{ 
+                 
+                 // If the user wants to search with taxpayer id
+                 if($request->filled("taxpayer_id")){
+                     $taxpayerSubString = substr($request->taxpayer_id,0,3);
+                     if($taxpayerSubString == $IND){
+                         $taxpayerData = Individual::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                     }elseif($taxpayerSubString == $CMP){
+                         $taxpayerData = Corporate::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                     }
+                 }
+                 // If the use wants to search with phone
+                 if($request->filled("phone")){
+                     $user = User::where(['phone' => $request->phone])->first();
+                     if($user->application_id==$INDAppID){//this is an individual taxpayer
+                         $taxpayerDataFromPhone = Individual::find($user->individual_id);
+                     }elseif($user->application_id== $CMPAppID){//this is a corporate taxpayer
+                         $taxpayerDataFromPhone = Corporate::find($user->corporate_id);
+                     }
+                 }
+                 // Check which between phone and taxpayer ID returns data
+                 if($taxpayerDataFromPhone && !is_null($taxpayerDataFromPhone)){
+                     $taxpayerData = $taxpayerDataFromPhone;
+                 }
+                 // We nees to be sure that the search ruturned a value before proceeding
+                 if(!is_null($taxpayerData)){
+                 // Now using the taxpayerData above check the invoices table and fetch the corrensponding records
+                     $invoiceData = DB::table("invoices")->where(['payer_id' => $taxpayerData->taxpayer_id])->whereRaw("invoices.amount_due > invoices.amount_paid")
+                     ->leftJoin("corporates","corporates.taxpayer_id","invoices.payer_id")
+                     ->leftJoin("individuals","individuals.taxpayer_id","invoices.payer_id")
+                     
+                     ->select(
+                        "invoices.invoice_number as invoiceNumber",
+                        'invoices.amount_paid as amountPaid',
+                        DB::raw('invoices.amount_due - invoices.amount_paid as amountDue'),
+                        'invoices.payment_status as paymentStatus',
+                        'invoices.description',
+                        'invoices.payer_id as taxpayerId',
+                        'invoices.phone_number as phoneNumber',
+                        'invoices.email as emailAddress',
+                         DB::raw($this->cases()),
+                         DB::raw($this->remittaCorporatesAndIndividualsCase()),
+                     )->orderBy("invoices.created_at",'DESC');
+                 }else{
+ 
+                     $responseMessage = "Invalid taxpayer id provided";
+                     $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                     write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+                     return $res;
+                 }
+                 // Check if there is pagination and paginate accordingly
+             }
+ 
+             if($request->filled("per_page")){
+                 $invoiceData =  $invoiceData->paginate((int) $request->per_page);
+             }else{
+                 $invoiceData =  $invoiceData->get();
+             }
+ 
+             if(!is_null($invoiceData) && count($invoiceData) > 0){
+                 $status = true;
+                 $responseData = $invoiceData;
+                 $responseMessage = "Invoices found";
+             }else{
+                 $responseMessage= "No data found";
+             }
+ 
+         } catch (Throwable $e) {
+             $responseMessage = 'Error has occured.';
+             $error = LogUtils::errorLog($e);
+         }
+ 
+         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+         return $res;
+     }
+ 
 }
 
 
