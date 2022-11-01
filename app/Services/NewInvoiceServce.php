@@ -673,7 +673,7 @@ class NewInvoiceServce
             "phone.exists" => "Invalid phone number provided",
             "invoice_number.exists" => "Invalid invoice number provided"
         ]
-    );
+        );
         try {
             $taxpayerData =null;
             $invoiceData =null;
@@ -1024,8 +1024,6 @@ class NewInvoiceServce
                            "wht_assessment_records.itemAmountPaid"
                        )->get();
 
-                       unset($invoiceData->direct_assessment_id);
-
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                      }
@@ -1103,7 +1101,7 @@ class NewInvoiceServce
                            "businesses.business_name as itemName",
                           DB::raw("Round(monthly_assessments.monthly_tax_due - monthly_assessments.amount_paid,2)  as itemAmountDue"),
                            "monthly_assessments.id as itemId",
-                           "monthly_assessments.amount_paid ad itemAmountPaid",
+                           "monthly_assessments.amount_paid as itemAmountPaid",
                        )->get();
                     
                        $invoiceData->items = $revenueStreamItem;
@@ -1253,7 +1251,7 @@ class NewInvoiceServce
              "phone.exists" => "Invalid phone number provided",
              "invoice_number.exists" => "Invalid invoice number provided"
          ]
-     );
+        );
          try {
              $taxpayerData =null;
              $invoiceData =null;
