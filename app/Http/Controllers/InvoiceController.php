@@ -1301,9 +1301,16 @@ class InvoiceController extends Controller
         $newInvoiceService = new NewInvoiceServce();
         return $newInvoiceService->getMultipleAssessmentsDetailsForPaymentSelection($request);
     }
+    
     public function remittaSearchInvoiceFromListOfInputs(Request $request)
     {
         $newInvoiceService = new NewInvoiceServce();
         return $newInvoiceService->remittaSearchInvoiceFromListOfInputs($request);
+    }
+    
+    public function getTaxpayerDetails(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->getTaxpayerDetails($request);
     }
 }

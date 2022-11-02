@@ -29,6 +29,7 @@ use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
@@ -996,10 +997,21 @@ class NewInvoiceServce
             )->get();
 
             $revenueStreamData =[];
+            $merchantId =config('const.nownowcbs_marchant_id');
+            $ciphering = "AES-128-CTR";
+            $iv_length = openssl_cipher_iv_length($ciphering);
+            $options = 0;
+            $encryption_iv = '1234567891011121';
+            $encryption_key = "ras";
+            $encryption = openssl_encrypt($merchantId, $ciphering,
+            $encryption_key, $options, $encryption_iv);
+  
+  
 
             if ($invoiceRecords) {
                foreach($invoiceRecords as $invoiceData){
-
+                
+                $invoiceData->merchantId= $encryption;
 
                 $payerID = $invoiceData->taxpayerID;
                 if (substr($payerID, 0, 3) == TaxpayerType::CMP) {
@@ -1444,6 +1456,66 @@ class NewInvoiceServce
  
          $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
          write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+         return $res;
+     }
+
+     public function getTaxpayerDetails(Request $request)
+     {
+        $IND = "IND";
+        $CMP = "CMP";
+        $INDAppID = 3;
+        $CMPAppID = 1;
+        $responseData = null;
+        $responseMessage = "";
+        $error = null;
+        $status = false;
+        $request->validate([
+            'taxpayer_id'=>['nullable', "string", "required_without:phone",],
+            'phone'=>['nullable', "required_without:taxpayer_id",],
+        ]);
+        try{
+            
+            // If the user wants to search with taxpayer id
+            if($request->filled("taxpayer_id")){
+                $taxpayerSubString = substr($request->taxpayer_id,0,3);
+                if($taxpayerSubString == $IND){
+                    $taxpayerData = Individual::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                }elseif($taxpayerSubString == $CMP){
+                    $taxpayerData = Corporate::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                }
+            }
+            // If the use wants to search with phone
+            if($request->filled("phone")){
+                $user = User::where(['phone' => $request->phone])->first();
+                $taxpayerDataFromPhone = null;
+                if($user->application_id==$INDAppID){//this is an individual taxpayer
+                    $taxpayerDataFromPhone = Individual::find($user->individual_id);
+                }elseif($user->application_id== $CMPAppID){//this is a corporate taxpayer
+                    $taxpayerDataFromPhone = Corporate::find($user->corporate_id);
+                }
+
+                $taxpayerData = $taxpayerDataFromPhone;
+            }
+
+            // Check which between phone and taxpayer ID returns data
+            if($taxpayerDataFromPhone && !is_null($taxpayerDataFromPhone)){
+                $taxpayerData = $taxpayerDataFromPhone;
+            }
+
+            if(!is_null($taxpayerData)){
+                $status = true;
+                $responseMessage = "User data found";
+            }else{
+                $responseMessage = "No user data was found";
+            }
+            $responseData = $taxpayerData;
+        } catch (Throwable $e) {
+            $responseMessage = 'Error has occured.';
+            $error = LogUtils::errorLog($e);
+        }
+        
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getTaxpayerDetails'));
          return $res;
      }
  
