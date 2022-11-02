@@ -1474,14 +1474,29 @@ class NewInvoiceServce
             'phone'=>['nullable', "required_without:taxpayer_id",],
         ]);
         try{
+            $taxpayerData =null;
             
             // If the user wants to search with taxpayer id
             if($request->filled("taxpayer_id")){
                 $taxpayerSubString = substr($request->taxpayer_id,0,3);
                 if($taxpayerSubString == $IND){
-                    $taxpayerData = Individual::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                    $taxpayerData = DB::table("individuals")->where(['taxpayer_id' => $request->taxpayer_id]) 
+                    ->select(
+                        "email as emailaddress",
+                        "phone as phoneNumber",
+                        "taxpayer_id as taxpayerId",
+                        "surname as userName",
+                        "home_address as userAddress"
+                    )->first();
                 }elseif($taxpayerSubString == $CMP){
-                    $taxpayerData = Corporate::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                    $taxpayerData = DB::table("corporates")->where(['taxpayer_id' => $request->taxpayer_id]) 
+                    ->select(
+                        "email as emailaddress",
+                        "phone as phoneNumber",
+                        "taxpayer_id as taxpayerId",
+                        "company_name as userName",
+                        "contact_address as userAddress"
+                    )->first();
                 }
             }
             // If the use wants to search with phone
@@ -1489,16 +1504,25 @@ class NewInvoiceServce
                 $user = User::where(['phone' => $request->phone])->first();
                 $taxpayerDataFromPhone = null;
                 if($user->application_id==$INDAppID){//this is an individual taxpayer
-                    $taxpayerDataFromPhone = Individual::find($user->individual_id);
+                    $taxpayerDataFromPhone = DB::table("individuals")->where("id",$user->individual_id)
+                    ->select(
+                        "email as emailaddress",
+                        "phone as phoneNumber",
+                        "taxpayer_id as taxpayerId",
+                        "surname as userName",
+                        "home_address as userAddress"
+                    )->first();
                 }elseif($user->application_id== $CMPAppID){//this is a corporate taxpayer
-                    $taxpayerDataFromPhone = Corporate::find($user->corporate_id);
+                    $taxpayerDataFromPhone = DB::table("corporates")->where("id",$user->corporate_id)
+                    ->select(
+                        "email as emailaddress",
+                        "phone as phoneNumber",
+                        "taxpayer_id as taxpayerId",
+                        "company_name as userName",
+                        "contact_address as userAddress"
+                    )->first();
                 }
 
-                $taxpayerData = $taxpayerDataFromPhone;
-            }
-
-            // Check which between phone and taxpayer ID returns data
-            if($taxpayerDataFromPhone && !is_null($taxpayerDataFromPhone)){
                 $taxpayerData = $taxpayerDataFromPhone;
             }
 
