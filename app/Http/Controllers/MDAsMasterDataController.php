@@ -450,6 +450,7 @@ class MDAsMasterDataController extends Controller
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@createAnMDARevenueSubheadAndItems'));
         return $res;
     }
+
     public function createAnMDARevenueSubheadAndItemsData(Request $request,$subheadId=null):array
     {
         $status = false;
@@ -503,9 +504,10 @@ class MDAsMasterDataController extends Controller
             'tax_amount' => ['required','numeric','min:0'],
             
             'percentage' => ['required','numeric','min:0','max:100'],
-            'mda_id' => ['required','integer','exists:m_d_a_types,id']
+            'mda_id' => ['required','integer','exists:m_d_a_types,id'],
+            "revenue_type_id"=>['required',"integer","exists:revenue_types,id"]
         ]);
-
+        DB::beginTransaction();
         try{
             $mdaID = $request->mda_id;
             $revenueHead = $this->createAnMDARevenueHeadData($request);
@@ -521,16 +523,29 @@ class MDAsMasterDataController extends Controller
             $mdaToItemMapping = new MDAItemMapping();
             $mdaToItemMapping->mda_id = $mdaID;
             $mdaToItemMapping->subhead_item_id = $revenueSubheadItemData->id;
+            $mdaToItemMapping->computation_id = $request->computation_id;
+        
+            $mdaToItemMapping->frequency_id = $request->frequency_id;
+
+            $mdaToItemMapping->tax_amount = $request->tax_amount;
+            $mdaToItemMapping->tax_base_amount = $request->tax_base_amount;
+
+            $mdaToItemMapping->percentage = $request->percentage;
+
+            $mdaToItemMapping->revenue_type_id = $revenueSubheadItemData->revenue_type_id;
             if($mdaToItemMapping->save()){
+                DB::commit();
                 $status=true;
                 $responseMessage = "Data mapped successfully";
             }else{
+                DB::rollBack();
                 $responseMessage = "Could not map data";
             }
-
+            
         }catch(Throwable $e){
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
+            DB::rollBack();
         }
         
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
@@ -557,11 +572,12 @@ class MDAsMasterDataController extends Controller
             'tax_amount' => ['required','numeric','min:0'],
             
             'percentage' => ['required','numeric','min:0','max:100'],
-            "revenue_type_id" => ['required',"integer","exists:revenue_types,id"]
+            // "revenue_type_id" => ['required',"integer","exists:revenue_types,id"]
         ]);
 
         try{
             $mdaToItemMapping = new MDAItemMapping();
+            $revenueType = MDARevenueSubheadItem::find($request->mda_revenue_item_id);
             $mdaToItemMapping->mda_id = $request->mda_id;
             $mdaToItemMapping->subhead_item_id = $request->mda_revenue_item_id;
             $mdaToItemMapping->computation_id = $request->computation_id;
@@ -573,7 +589,7 @@ class MDAsMasterDataController extends Controller
 
             $mdaToItemMapping->percentage = $request->percentage;
 
-            $mdaToItemMapping->revenue_type_id = $request->revenue_type_id;
+            $mdaToItemMapping->revenue_type_id = $revenueType->revenue_type_id;
 
             if($mdaToItemMapping->save()){
                 $status=true;
@@ -606,12 +622,20 @@ class MDAsMasterDataController extends Controller
             $user = User::find(auth()->id());
             
             if(!$user->hasRole('revenue_super_admin')){
-                $query= array_merge($query,['status' => MDATypes::ACTIVEITEM]);
+                $query= array_merge($query,['mdaType.status' => MDATypes::ACTIVEITEM]);
             }
             
-            $mdas = DB::table("m_d_a_types")->where($query)->select(
-                'mda_ref_no','mda_state_code','mda_name','id','status'
-            )->orderBy('updated_at','desc');
+            $mdas = DB::table("m_d_a_types as mdaType")->where($query)
+            ->join("m_d_a_types as supervisory_mda","supervisory_mda.id",'=',"mdaType.supervisory_mda_id")
+            ->select(
+                'mdaType.mda_ref_no',
+                'mdaType.mda_state_code',
+                'mdaType.mda_name',
+                'mdaType.id',
+                'mdaType.supervisory_mda_id',
+                'mdaType.status',
+                "supervisory_mda.mda_name as supervisory_mda_name"
+            )->orderBy('mdaType.updated_at','desc');
             
             if($mdas->count() > 0){
                 $status=true;
@@ -661,6 +685,52 @@ class MDAsMasterDataController extends Controller
         
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@getAnMDA'));
+        return $res;
+    }
+    public function getAllSubMDAs(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;   
+        $request->validate([
+            "mda_id"=>['required',"integer","exists:m_d_a_types,id"],
+            "per_page" => ['nullable',"integer"]
+        ]);
+        $mdas =null;
+        try{
+            $mdaId = $request->mda_id;    
+            $mdas = DB::table("m_d_a_types")
+            ->where(['supervisory_mda_id'=>$mdaId])
+            ->where("m_d_a_types.id","!=",$mdaId)
+            ->select(
+                'm_d_a_types.mda_ref_no',
+                'm_d_a_types.mda_state_code',
+                'm_d_a_types.mda_name',
+                'm_d_a_types.id',
+                'm_d_a_types.supervisory_mda_id',
+                'm_d_a_types.status'
+            );
+            
+            if($mdas->count() > 0){
+                $status=true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+            if($request->per_page){
+                $responseData = $mdas->paginate((int) $request->per_page);
+            }else{
+                $responseData['data'] = $mdas->get();
+            }
+    
+        }catch(Throwable $e){
+            $responseMessage = 'Error has occured.';
+            $error = LogUtils::errorLog($e);
+        }
+        
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@getAllSubMDAs'));
         return $res;
     }
 

@@ -113,7 +113,7 @@ Route::group(['middleware' => 'auth:api'], function () {
 Route::group([
     'middleware' => 'auth:api'
 ], function () {
-    // Route::group(['middleware' => ['role:revenue_super_admin']], function () {
+    Route::group(['middleware' => ['role:revenue_super_admin']], function () {
         Route::delete('users/delete/{id}', 'UserController@deleteRevenueManager');
         Route::post('tasks/execute', 'ScheduledTaskController@execute');
         Route::post('tasks/list', 'ScheduledTaskController@index');
@@ -144,7 +144,7 @@ Route::group([
 
             Route::post('/update_an_item', [MDAsMasterDataController::class, 'updateAnItem']);
         });
-    // });
+    });
 
     Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor']], function () {
         Route::post('inactive-individual', 'AssetController@getDeactivatedTaxpayer');
@@ -430,6 +430,7 @@ Route::group([
         Route::prefix('mda')->group(function () {
 
             Route::post('all', [MDAsMasterDataController::class, 'getMDAs']);
+            Route::post('submda/all', [MDAsMasterDataController::class, 'getAllSubMDAs']);
 
             Route::get('{id}', [MDAsMasterDataController::class, 'getAnMDA']);
 
@@ -788,12 +789,6 @@ Route::post('merchant/invoices/amount-paid', 'MerchantDataController@amountPaid'
 Route::post('merchant/invoices/merchant-commission', 'MerchantDataController@merchantCommission')->middleware('client');
 // END server-to-server routes
 
-// Route::post('payments', 'PaymentController@store');
-// Route::post('payments', 'PaymentController@makePayment');
-// Route::post('payments', 'PaymentController@processPaymentOnCBS');
-// Route::post('payments/cbs-payment-notification', 'PaymentController@handleCbsPaymentNotification'); //
-// // Route::post('send_data_to_cbs', 'Auth\AuthController@getCBSBearerToken');
-// Route::post('send_data_to_cbs', 'InvoiceController@sendInvoiceDataToCBS');
 Route::post('invoices-search', 'InvoiceController@search');
 
 // Individual signup
