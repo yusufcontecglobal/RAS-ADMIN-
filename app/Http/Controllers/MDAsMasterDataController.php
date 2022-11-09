@@ -14,6 +14,7 @@ use App\Models\MDARevenueHead;
 use App\Models\MDARevenueSubHead;
 use App\Models\MDARevenueSubheadItem;
 use App\Models\MDATypes;
+use App\Models\RevenueType;
 use App\Services\AppHttpUtils;
 use App\Services\LogUtils;
 use App\User;
@@ -294,13 +295,15 @@ class MDAsMasterDataController extends Controller
         $request->validate([
             'mda_ref_no' => ['required','string','unique:m_d_a_types,mda_ref_no'],
             'mda_state_code' => ['nullable','string'],
-            "mda_name" => ['required','string','unique:m_d_a_types,mda_name']
+            "mda_name" => ['required','string','unique:m_d_a_types,mda_name'],
+            "supervisory_mda_id" => ['required',"integer"]
         ]);
         try{
             $newMDA = new MDATypes();
             $newMDA->mda_name = $request->mda_name;
             $newMDA->mda_state_code = $request->mda_state_code;
             $newMDA->mda_ref_no = $request->mda_ref_no;
+            $newMDA->supervisory_mda_id = $request->supervisory_mda_id;
             if($newMDA->save()){
                 $status=true;
                 $responseMessage="MDA type created successfully";
@@ -1371,12 +1374,17 @@ class MDAsMasterDataController extends Controller
             
             $computationType = MDAComputation::all();
             $frequencies = MDAFrequency::all();
+            $revenueType = RevenueType::all();
             
             if(count($computationType)> 0 && count($frequencies) > 0){
                 $status=true;
                 $responseMessage = "Query Ok";
             }else{$responseMessage = "Invalid query";}
-            $responseData = ['computation' => $computationType,'frequency'=>$frequencies];
+            $responseData = [
+                'computation' => $computationType,
+                'frequency'=>$frequencies,
+                "revenueType" => $revenueType
+            ];
         }catch(Throwable $e){
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
@@ -1394,4 +1402,29 @@ class MDAsMasterDataController extends Controller
         
     }
     
+    public function getSupervisoryMda(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;   
+        
+        try{
+            
+            $supervisoryMdas = DB::table("m_d_a_types")->groupBy("supervisory_mda_id")->get();
+            
+            if(count($supervisoryMdas)> 0){
+                $status=true;
+                $responseMessage = "Query Ok";
+            }else{$responseMessage = "Invalid query";}
+            $responseData = $supervisoryMdas;
+        }catch(Throwable $e){
+            $responseMessage = 'Error has occured.';
+            $error = LogUtils::errorLog($e);
+        }
+        
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@getSupervisoryMda'));
+        return $res;
+    }
 }

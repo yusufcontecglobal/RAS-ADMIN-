@@ -431,6 +431,7 @@ Route::group([
 
             Route::post('all', [MDAsMasterDataController::class, 'getMDAs']);
             Route::post('submda/all', [MDAsMasterDataController::class, 'getAllSubMDAs']);
+            Route::post('supervisory/all', [MDAsMasterDataController::class, 'getSupervisoryMda']);
 
             Route::get('{id}', [MDAsMasterDataController::class, 'getAnMDA']);
 
