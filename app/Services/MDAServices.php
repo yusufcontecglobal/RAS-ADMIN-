@@ -120,6 +120,7 @@ class MDAServices {
                     $assessmentRecordsData = [  
                         'mda_assessment_type_id' => $itemTypes->id,
                         'mda_assessment_id' => $mdaAssessmentID,
+                        'revenue_type_id' => $itemTypes->revenue_type_id,
                         'year' => $request->year,
                         'month' => $request->month,
                         'taxpayer_id' => $request->taxpayer_id,
