@@ -77,7 +77,7 @@ class MDAsMasterDataController extends Controller
                 [
                     'mda_id'=>$mda_id,
                     'subhead_item_id'=>$subheadItemID,
-                    ""
+                    "revenue_type_id" => $revenueTypeId
                 ],
                 [
                     'mda_id'=>$mda_id,
@@ -198,6 +198,7 @@ class MDAsMasterDataController extends Controller
             $revenueSubHeadID = $row[0];
             $revenueSubHeadItemCode = $row[1];
             $revenueSubHeadItemName = $row[2];
+            $revenueTypeId = $row[3];
             
 
             $MDAsRevenueSubHeadItem = MDARevenueSubheadItem::updateOrCreate(
@@ -210,6 +211,7 @@ class MDAsMasterDataController extends Controller
                     'mda_revenue_subhead_item_code'=> $revenueSubHeadItemCode,
                     'mda_revenue_subhead_item_name'=> $revenueSubHeadItemName,
                     'mda_revenue_subhead_id'=>$revenueSubHeadID,
+                    'revenue_type_id'=>$revenueTypeId,
                 ]
                 );
         } 
