@@ -41,7 +41,7 @@ class MDAsMasterDataController extends Controller
             
             $mdaRefNo = $row[0];
             $mdaName = $row[1];
-            $supervisory_mda_id = $row[2];
+            $supervisory_mda_id = isset($row[2])? $row[2]:1;
             $MDAs = MDATypes::updateOrCreate(
             //condition is same as the data to created, so need to pass the second argument
                 ['mda_ref_no'=>$mdaRefNo,'mda_name'=>$mdaName],
