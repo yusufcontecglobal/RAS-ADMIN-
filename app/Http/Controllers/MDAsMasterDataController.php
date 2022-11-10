@@ -1376,7 +1376,7 @@ class MDAsMasterDataController extends Controller
             
             $computationType = MDAComputation::all();
             $frequencies = MDAFrequency::all();
-            $revenueType = RevenueType::all();
+            $revenueType = RevenueType::all(['id','revenue_type as name']);
             
             if(count($computationType)> 0 && count($frequencies) > 0){
                 $status=true;
