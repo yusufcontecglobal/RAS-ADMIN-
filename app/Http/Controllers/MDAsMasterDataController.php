@@ -1409,17 +1409,25 @@ class MDAsMasterDataController extends Controller
         $responseData=null;
         $responseMessage='';
         $error =null;
-        $status=false;   
+        $status=false;
+        $request->validate([
+            "per_page"=>['nullable',"integer"]
+        ]);  
         
         try{
             
-            $supervisoryMdas = DB::table("m_d_a_types")->groupBy("supervisory_mda_id")->get();
-            
-            if(count($supervisoryMdas)> 0){
+            $supervisoryMdas = DB::table("m_d_a_types")->groupBy("supervisory_mda_id");
+            if($supervisoryMdas->count() > 0){
                 $status=true;
                 $responseMessage = "Query Ok";
-            }else{$responseMessage = "Invalid query";}
-            $responseData = $supervisoryMdas;
+            }else{
+                $responseMessage = "No Data was found";
+            }
+            if($request->per_page){
+                $responseData = $supervisoryMdas->paginate((int) $request->per_page);
+            }else{
+                $responseData['data'] = $supervisoryMdas->get();
+            }
         }catch(Throwable $e){
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
