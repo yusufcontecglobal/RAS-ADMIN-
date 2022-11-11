@@ -639,7 +639,7 @@ class NewInvoiceServce
             } else {
                 $responseMessage = "No record found for the provided invoice number";
             }
-            $invoiceData->items = $revenueStreamItem;
+            $revenueStream->items = $revenueStreamItem;
             $responseData = $revenueStream;
         } catch (Throwable $e) {
             $responseMessage = 'Error has occured.';
