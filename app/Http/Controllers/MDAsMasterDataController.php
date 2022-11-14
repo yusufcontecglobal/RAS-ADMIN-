@@ -1437,4 +1437,38 @@ class MDAsMasterDataController extends Controller
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@getSupervisoryMda'));
         return $res;
     }
+
+    public function getMDAsForCBS(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;
+        $request->validate([
+            "per_page"=>['nullable',"integer"]
+        ]);  
+        
+        try{
+            
+            $supervisoryMdas = DB::table("m_d_a_types");
+            if($supervisoryMdas->count() > 0){
+                $status=true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+            if($request->per_page){
+                $responseData = $supervisoryMdas->paginate((int) $request->per_page);
+            }else{
+                $responseData['data'] = $supervisoryMdas->get();
+            }
+        }catch(Throwable $e){
+            $responseMessage = 'Error has occured.';
+            $error = LogUtils::errorLog($e);
+        }
+        
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAsMasterDataController@getMDAsForCBS'));
+        return $res;
+    }
 }
