@@ -976,13 +976,13 @@ class MDAsMasterDataController extends Controller
                                         'm_d_a_item_mappings.tax_base_amount',
                                         'm_d_a_item_mappings.tax_amount',
                                         'm_d_a_item_mappings.percentage',
+                                        'm_d_a_item_mappings.subhead_item_id',
                                         'm_d_a_item_mappings.frequency_id',
                                         'm_d_a_item_mappings.computation_id',
                                         'm_d_a_item_mappings.status',
                                         'm_d_a_item_mappings.id',
                                         'm_d_a_revenue_sub_heads.mda_revenue_rule_name',
                                         'm_d_a_revenue_sub_heads.mda_revenue_subhead_code',
-                                        
                                         'm_d_a_revenue_heads.mda_revenue_code',
                                         
                                         'm_d_a_revenue_heads.mda_revenue_name',

@@ -999,7 +999,6 @@ class NewInvoiceServce
             $revenueStreamData =[];
             $merchantId =config('const.nownowcbs_marchant_id');
             $ciphering = "AES-128-CTR";
-            $iv_length = openssl_cipher_iv_length($ciphering);
             $options = 0;
             $encryption_iv = '1234567891011121';
             $encryption_key = "ras";
@@ -1011,7 +1010,9 @@ class NewInvoiceServce
             if ($invoiceRecords) {
                foreach($invoiceRecords as $invoiceData){
                 
-                $invoiceData->merchantId= $encryption;
+                // Except for MDA revenue stream, according to product developers, all other streams will have a revenueTypeId of 1
+                
+                $invoiceData->merchantId= $encryption;//for data retrieval from CBS
 
                 $payerID = $invoiceData->taxpayerID;
                 if (substr($payerID, 0, 3) == TaxpayerType::CMP) {
@@ -1034,8 +1035,9 @@ class NewInvoiceServce
                            "wht_assessment_records.payment_type as itemName",
                            "wht_assessment_records.id as itemId",
                            "wht_assessment_records.itemAmountPaid"
-                       )->get();
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
 
+                       
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                      }
@@ -1050,8 +1052,9 @@ class NewInvoiceServce
                            "direct_assessments.amount_paid as itemAmountPaid",
                            "direct_assessments.id as itemId",
                            "individuals.first_name as itemName"
-                       )->get();
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
                    
+                       
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                      }
@@ -1076,9 +1079,9 @@ class NewInvoiceServce
                            "capital_gain_assessments.amount_paid as itemAmountPaid",
                            DB::raw("capital_gain_assessments.amount_to_pay_as_tax - capital_gain_assessments.amount_paid  as itemAmountDue"),
                            "capital_gain_assessments.id as itemId"
-                       )->get();
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
 
-                    
+                       
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                     }
@@ -1095,8 +1098,8 @@ class NewInvoiceServce
                           DB::raw("Round(business_premiss_assessments.amount_to_pay_as_tax - business_premiss_assessments.amount_paid,2) as itemAmountDue"),
                            "business_premiss_assessments.id itemId",
                            "business_premiss_assessments.amount_paid as itemAmountPaid",
-                       )->get();
-                    
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                       
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                      }
@@ -1113,10 +1116,11 @@ class NewInvoiceServce
                            "businesses.business_name as itemName",
                           DB::raw("Round(monthly_assessments.monthly_tax_due - monthly_assessments.amount_paid,2)  as itemAmountDue"),
                            "monthly_assessments.id as itemId",
-                           "monthly_assessments.amount_paid as itemAmountPaid",
-                       )->get();
-                    
+                           "monthly_assessments.amount_paid as itemAmountPaid"
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                       
                        $invoiceData->items = $revenueStreamItem;
+                    //    $invoiceData->revenueTypeId =1;
                        array_push($revenueStreamData,$invoiceData);
                      }
                    if ($invoiceData->reassessment_id !==0 && $invoiceData->reassessment_id !==null) {
@@ -1132,8 +1136,8 @@ class NewInvoiceServce
                            DB::raw("Round(reassessments.amount - reassessments.amount_paid,2) as itemAmountDue"),
                            "reassessments.id as itemId",
                            "reassessments.amount_paid as itemAmountPaid",
-                       )->get();
-                    
+                       )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                       
                        $invoiceData->items = $revenueStreamItem;
                        array_push($revenueStreamData,$invoiceData);
                     }
@@ -1151,8 +1155,9 @@ class NewInvoiceServce
                            "stamp_duty_assessment_records.amount_paid as itemAmountPaid",
                            "stamp_duty_assessment_records.id as itemId",
                            "stamp_duty_instrument_types.instrument_type as itemName"
-                        )->get();
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
 
+                        
                         $invoiceData->items = $revenueStreamItem;
                         array_push($revenueStreamData,$invoiceData);
 
@@ -1181,6 +1186,7 @@ class NewInvoiceServce
                                "m_d_a_assessment_records.amount_paid as itemAmountPaid",
                                "m_d_a_assessment_records.id as itemId",
                                "m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name as itemName",
+                               "m_d_a_assessment_records.revenue_type_id as revenueTypeId"
                            )->get();
 
                         $invoiceData->items = $revenueStreamItem;
@@ -1199,8 +1205,9 @@ class NewInvoiceServce
                                "land_use_charge_assessment_records.amount_paid as itemAmountPaid",
                                "land_use_charge_assessment_records.id as itemId",
                                "land_use_charge_assessment_types.land_rate_type as itemName"
-                           )->get();
+                           )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
 
+                           
                            $invoiceData->items = $revenueStreamItem;
 
                             array_push($revenueStreamData,$invoiceData);
@@ -1542,7 +1549,32 @@ class NewInvoiceServce
          write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getTaxpayerDetails'));
          return $res;
      }
- 
+
+     public function getInvoicesForPaymentSplitting(array $invoiceNumber)
+     {
+        return Invoice::whereIn("invoice_number",$invoiceNumber)->get();
+     }
+
+     public function splitPayment(array $invoiceNumber)
+     {
+        $invoices = $this->getInvoicesForPaymentSplitting($invoiceNumber);
+        $mdaAssessment=null;
+        $stampdutyAssessment=null;
+        $capitalGainAssessment=null;
+        $businessPremiseAssessment=null;
+        $whtAssessment=null;
+        $landuseChargeAssessment=null;
+        $assessment=null;
+        $reassessment =null;
+        $directAssessment=null;
+
+        if(!is_null($invoices) && count($invoices) > 0){
+            foreach($invoices as $key=>$value){
+
+            }
+
+        }
+     }
 }
 
 
