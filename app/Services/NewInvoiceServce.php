@@ -1155,7 +1155,8 @@ class NewInvoiceServce
                            "stamp_duty_assessment_records.amount_paid as itemAmountPaid",
                            "stamp_duty_assessment_records.id as itemId",
                            "stamp_duty_instrument_types.instrument_type as itemName"
-                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))
+                        ->addSelect(DB::raw("'false' as isMDA"))->get();
 
                         
                         $invoiceData->items = $revenueStreamItem;
@@ -1187,7 +1188,7 @@ class NewInvoiceServce
                                "m_d_a_assessment_records.id as itemId",
                                "m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name as itemName",
                                "m_d_a_assessment_records.revenue_type_id as revenueTypeId"
-                           )->get();
+                           )->addSelect(DB::raw("'true' as isMDA"))->get();
 
                         $invoiceData->items = $revenueStreamItem;
                             array_push($revenueStreamData,$invoiceData);
@@ -1205,7 +1206,9 @@ class NewInvoiceServce
                                "land_use_charge_assessment_records.amount_paid as itemAmountPaid",
                                "land_use_charge_assessment_records.id as itemId",
                                "land_use_charge_assessment_types.land_rate_type as itemName"
-                           )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                           )
+                           ->addSelect(DB::raw("'1' as revenueTypeId"))->get()
+                           ->addSelect(DB::raw("'false' as isMDA"))->get();
 
                            
                            $invoiceData->items = $revenueStreamItem;
