@@ -20,7 +20,7 @@ yarn-error.log
 /database/migrations/2022_03_07_143457_create_tests_table.php
 /database/migrations/2022_03_07_144719_create_data_sets_table.php
 /public/pdf/*
-#/public/images/*
+/public/images/*
 
 
 
