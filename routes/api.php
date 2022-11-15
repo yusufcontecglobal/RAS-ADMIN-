@@ -875,3 +875,4 @@ Route::post('get/multiple/assessment/lists/for_payment', 'InvoiceController@getM
 
 Route::post('get/user/details', 'InvoiceController@getTaxpayerDetails');
 Route::get('get/mdas', 'MDAsMasterDataController@getMDAsForCBS');
+Route::post('process/split/payment', 'InvoiceController@getInvoicesForPaymentSplitting');

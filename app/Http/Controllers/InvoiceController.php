@@ -1313,4 +1313,9 @@ class InvoiceController extends Controller
         $newInvoiceService = new NewInvoiceServce();
         return $newInvoiceService->getTaxpayerDetails($request);
     }
+    public function getInvoicesForPaymentSplitting(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->getInvoicesForPaymentSplitting($request);
+    }
 }
