@@ -1553,30 +1553,287 @@ class NewInvoiceServce
          return $res;
      }
 
-     public function getInvoicesForPaymentSplitting(array $invoiceNumber)
+     public function getInvoicesForPaymentSplitting(Request $request)
      {
-        return Invoice::whereIn("invoice_number",$invoiceNumber)->get();
-     }
-
-     public function splitPayment(array $invoiceNumber)
-     {
-        $invoices = $this->getInvoicesForPaymentSplitting($invoiceNumber);
-        $mdaAssessment=null;
-        $stampdutyAssessment=null;
-        $capitalGainAssessment=null;
-        $businessPremiseAssessment=null;
-        $whtAssessment=null;
-        $landuseChargeAssessment=null;
-        $assessment=null;
-        $reassessment =null;
-        $directAssessment=null;
-
-        if(!is_null($invoices) && count($invoices) > 0){
-            foreach($invoices as $key=>$value){
-
-            }
-
-        }
+ 
+         $responseData = null;
+         $responseMessage = "";
+         $error = null;
+         $status = false;
+         
+         $request->validate(['invoice_number'=>['required',"array",'min:1']]);
+         try {
+ 
+             $invoiceNumber = $request->invoice_number;
+             $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumber)
+             ->select(
+                 "invoices.payer_id as taxpayerID",
+                 "invoices.assessment_id",
+                 "invoices.reassessment_id",
+                 "invoices.wht_assessment_id",
+                 "invoices.mda_assessment_id",
+                 "invoices.direct_assessment_id",
+                 "invoices.stamp_duty_assessment_id",
+                 "invoices.capital_gain_assessment_id",
+                 "invoices.land_use_charge_assessment_id",
+                 "invoices.business_premise_assessment_id",
+                 "invoices.id as invoiceID",
+                 "invoices.invoice_number as invoiceNumber",
+                 "invoices.payment_status as paymentStatus",
+                 "invoices.amount_due as amountDue",
+                 "invoices.amount_paid as amountPaid",
+                 "invoices.description as description",
+                 "invoices.email as emailAddress",
+                 "invoices.phone_number as phoneNumber",
+             )->get();
+ 
+             $revenueStreamData =[];
+             $merchantId =config('const.nownowcbs_marchant_id');
+             $ciphering = "AES-128-CTR";
+             $options = 0;
+             $encryption_iv = '1234567891011121';
+             $encryption_key = "ras";
+             $encryption = openssl_encrypt($merchantId, $ciphering,
+             $encryption_key, $options, $encryption_iv);
+   
+   
+ 
+             if ($invoiceRecords) {
+                foreach($invoiceRecords as $invoiceData){
+                 
+                 // Except for MDA revenue stream, according to product developers, all other streams will have a revenueTypeId of 1
+                 
+                 $invoiceData->merchantId= $encryption;//for data retrieval from CBS
+ 
+                 $payerID = $invoiceData->taxpayerID;
+                 if (substr($payerID, 0, 3) == TaxpayerType::CMP) {
+                     $taxpayerRecords = Corporate::where(['taxpayer_id' => $payerID])->first();
+                     $taxpayerName = $taxpayerRecords->company_name;
+                     $invoiceData->nameOnInvoice = $taxpayerName;
+                 }
+                 if (substr($payerID, 0, 3) == TaxpayerType::IND) {
+                     $taxpayerRecords = Individual::where(['taxpayer_id' => $payerID])->first();
+                     $taxpayerName = $taxpayerRecords->first_name . " " . $taxpayerRecords->surname;
+                     $invoiceData->nameOnInvoice = $taxpayerName;
+                 }
+ 
+                    if ($invoiceData->wht_assessment_id !==0 && $invoiceData->wht_assessment_id !==null) {
+                        $revenueStream = WHTAssessment::find($invoiceData->wht_assessment_id);
+                        $revenueStreamItem = DB::table('wht_assessment_records')->where([
+                          "wht_assessment_id" => $revenueStream->wht_assessment_id
+                        ])->select(
+                            DB::raw("Round(wht_assessment_records.amount_to_pay - wht_assessment_records.amount_paid,2) as itemAmountDue"),
+                            "wht_assessment_records.payment_type as itemName",
+                            "wht_assessment_records.id as itemId",
+                            "wht_assessment_records.itemAmountPaid"
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+ 
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
+                      }
+     
+                    if ($invoiceData->direct_assessment_id !==0 && $invoiceData->direct_assessment_id !==null) {
+                        $revenueStream = DirectAssessment::find($invoiceData->direct_assessment_id);
+                        $revenueStreamItem = DB::table("direct_assessments")->where([
+                          "direct_assessments.id" => $revenueStream->id
+                        ])->leftJoin("individuals","individuals.taxpayer_id","direct_assessments.taxpayer_id")
+                        ->select(
+                            DB::raw("Round(direct_assessments.amount_due - direct_assessments.amount_paid,2) as itemAmoutnDue"),
+                            "direct_assessments.amount_paid as itemAmountPaid",
+                            "direct_assessments.id as itemId",
+                            "individuals.first_name as itemName"
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                    
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
+                      }
+                    
+                      if ($invoiceData->capital_gain_assessment_id !==0 && $invoiceData->capital_gain_assessment_id !==null) {
+                        $revenueStream = CapitalGainAssessment::find($invoiceData->capital_gain_assessment_id);
+                        $tableToJionWith = "";
+                        $itemName="";
+                        if(substr($revenueStream->taxpayer_id,0,3)=="IND"){
+                            $tableToJionWith = "individuals";
+                            $itemName = "first_name";
+                        }
+                        if(substr($revenueStream->taxpayer_id,0,3)=="CMP"){
+                            $tableToJionWith = "corporates";
+                            $itemName = "company_name";
+                        }
+                        $revenueStreamItem = DB::table("capital_gain_assessments")
+                        ->where(['capital_gain_assessments.id'=>$invoiceData->capital_gain_assessment_id])
+                        ->leftJoin($tableToJionWith,$tableToJionWith.".taxpayer_id","capital_gain_assessments.taxpayer_id")
+                        ->select(
+                            "$tableToJionWith.$itemName as itemName",
+                            "capital_gain_assessments.amount_paid as itemAmountPaid",
+                            DB::raw("capital_gain_assessments.amount_to_pay_as_tax - capital_gain_assessments.amount_paid  as itemAmountDue"),
+                            "capital_gain_assessments.id as itemId"
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+ 
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
+                     }
+     
+                    if ($invoiceData->business_premise_assessment_id !==0 && $invoiceData->business_premise_assessment_id !==null) {
+                        $revenueStream = BusinessPremissAssessment::find($invoiceData->business_premise_assessment_id);                    
+                        $revenueStreamItem = DB::table("business_premiss_assessments")
+                        ->where([
+                          "business_premise_assessment_id" => $revenueStream->business_premise_assessment_id
+                        ])
+                        ->leftJoin("businesses","businesses.id","business_premiss_assessments.business_id")
+                        ->select(
+                            "businesses.business_name as itemName",
+                           DB::raw("Round(business_premiss_assessments.amount_to_pay_as_tax - business_premiss_assessments.amount_paid,2) as itemAmountDue"),
+                            "business_premiss_assessments.id itemId",
+                            "business_premiss_assessments.amount_paid as itemAmountPaid",
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
+                      }
+     
+                    if ($invoiceData->assessment_id !==0 && $invoiceData->assessment_id !==null) {
+                       
+                        $revenueStream = Assessment::find($invoiceData->assessment_id);
+                       
+                        $revenueStreamItem = DB::table("monthly_assessments")->where([
+                          "assessment_id" => $revenueStream->assessment_id
+                        ])
+                        ->leftJoin("businesses","businesses.id","monthly_assessments.business_id")
+                        ->select(
+                            "businesses.business_name as itemName",
+                           DB::raw("Round(monthly_assessments.monthly_tax_due - monthly_assessments.amount_paid,2)  as itemAmountDue"),
+                            "monthly_assessments.id as itemId",
+                            "monthly_assessments.amount_paid as itemAmountPaid"
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                     //    $invoiceData->revenueTypeId =1;
+                        array_push($revenueStreamData,$invoiceData);
+                      }
+                    if ($invoiceData->reassessment_id !==0 && $invoiceData->reassessment_id !==null) {
+                       
+                        $revenueStream = Reassessment::find($invoiceData->reassessment_id);
+                       
+                        $revenueStreamItem = DB::table("reassessments")->where([
+                          "reassessments.id" => $invoiceData->reassessment_id
+                        ])
+                        ->leftJoin("businesses","businesses.id","reassessments.business_id")
+                        ->select(
+                            "businesses.business_name as itemName",
+                            DB::raw("Round(reassessments.amount - reassessments.amount_paid,2) as itemAmountDue"),
+                            "reassessments.id as itemId",
+                            "reassessments.amount_paid as itemAmountPaid",
+                        )->addSelect(DB::raw("'1' as revenueTypeId"))->get();
+                        
+                        $invoiceData->items = $revenueStreamItem;
+                        array_push($revenueStreamData,$invoiceData);
+                     }
+     
+                    if ($invoiceData->stamp_duty_assessment_id !==0 && $invoiceData->stamp_duty_assessment_id !==null) {
+                     
+                        $revenueStream = StampDutyAssessment::find($invoiceData->stamp_duty_assessment_id);
+                        $revenueStreamItem = DB::table("stamp_duty_assessment_records")
+                        ->where([
+                          "stamp_duty_assessment_id" => $revenueStream->stamp_duty_assessment_id
+                        ])
+                        ->leftJoin("stamp_duty_instrument_types","stamp_duty_instrument_types.id","stamp_duty_assessment_records.stamp_duty_instrument_type_id")
+                        ->select(
+                         DB::raw("Round(stamp_duty_assessment_records.tax_due - stamp_duty_assessment_records.amount_paid,2) as itemAmountDue"),
+                            "stamp_duty_assessment_records.amount_paid as itemAmountPaid",
+                            "stamp_duty_assessment_records.id as itemId",
+                            "stamp_duty_instrument_types.instrument_type as itemName"
+                         )->addSelect(DB::raw("'1' as revenueTypeId"))
+                         ->addSelect(DB::raw("'false' as isMDA"))->get();
+ 
+                         
+                         $invoiceData->items = $revenueStreamItem;
+                         array_push($revenueStreamData,$invoiceData);
+ 
+                     }
+                    
+                    if ($invoiceData->mda_assessment_id !==0 && $invoiceData->mda_assessment_id !==null) {
+                        $revenueStream = MDAAssessment::find($invoiceData->mda_assessment_id);
+                        $revenueStreamItem = DB::table("m_d_a_assessment_records")->where([
+                            "m_d_a_assessment_records.mda_assessment_id" => $revenueStream->mda_assessment_id
+                            ])
+                            ->leftJoin('m_d_a_revenue_subhead_items','m_d_a_revenue_subhead_items.id','m_d_a_assessment_records.mda_assessment_type_id')
+                            
+                            ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
+                            
+                            ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
+                            
+                            ->leftJoin('m_d_a_assessments','m_d_a_assessments.mda_assessment_id','m_d_a_assessment_records.mda_assessment_id')
+                            ->select(
+                             DB::raw("Round(m_d_a_assessment_records.tax_base_amount - m_d_a_assessment_records.amount_paid,2) as itemAmountDue"),
+                                "m_d_a_assessment_records.amount_paid as itemAmountPaid",
+                                "m_d_a_assessment_records.id as itemId",
+                                "m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name as itemName",
+                                "m_d_a_assessment_records.revenue_type_id as revenueTypeId"
+                            )->addSelect(DB::raw("'true' as isMDA"))->get();
+ 
+                         $invoiceData->items = $revenueStreamItem;
+                             array_push($revenueStreamData,$invoiceData);
+                      }
+     
+                    if ($invoiceData->land_use_charge_assessment_id !==0 && $invoiceData->land_use_charge_assessment_id !==null) {
+                    
+                        $revenueStream = LandUseChargeAssessment::find($invoiceData->land_use_charge_assessment_id);
+                        $revenueStreamItem = DB::table("land_use_charge_assessment_records")->where([
+                            "land_use_charge_assessment_id" => $revenueStream->land_use_charge_assessment_id
+                        ])
+                        ->leftJoin("land_use_charge_assessment_types","land_use_charge_assessment_types.id","land_use_charge_assessment_records.land_use_charge_assessment_type_id")
+                            ->select(
+                             DB::raw("Round(land_use_charge_assessment_records.tax_base_amount - land_use_charge_assessment_records.amount_paid,2) as itemAmountDue"),
+                                "land_use_charge_assessment_records.amount_paid as itemAmountPaid",
+                                "land_use_charge_assessment_records.id as itemId",
+                                "land_use_charge_assessment_types.land_rate_type as itemName"
+                            )
+                            ->addSelect(DB::raw("'1' as revenueTypeId"))->get()
+                            ->addSelect(DB::raw("'false' as isMDA"))->get();
+ 
+                            
+                            $invoiceData->items = $revenueStreamItem;
+ 
+                             array_push($revenueStreamData,$invoiceData);
+                      } 
+                      
+                     //  we don't need to send this information to Remitta
+                      unset($invoiceData->direct_assessment_id);
+                      unset($invoiceData->land_use_charge_assessment_id);
+                      unset($invoiceData->capital_gain_assessment_id);
+                      unset($invoiceData->business_premise_assessment_id);
+                      unset($invoiceData->stamp_duty_assessment_id);
+                      unset($invoiceData->mda_assessment_id);
+                      unset($invoiceData->wht_assessment_id);
+                      unset($invoiceData->reassessment_id);
+                      unset($invoiceData->assessment_id);
+                }
+                 
+                   //   Now check if all items are to be paid or a few was selected 
+                 if(count($revenueStreamData) > 0 && $revenueStreamItem){
+                     $status = true;
+                     $responseMessage = "Assessment and Assessment Record found";
+                 }else{
+                     $responseMessage = "No Assessment or Assessment record was found for the provided invoice number";
+                 }           
+                
+             } else {
+                 $responseMessage = "No record found for the provided invoice number";
+             }
+             
+             $responseData = $revenueStreamData;
+         } catch (Throwable $e) {
+             $responseMessage = 'Error has occured.';
+             $error = LogUtils::errorLog($e);
+         }
+ 
+         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getAssessmentDetailsForPaymentSelection'));
+         return $res;
      }
 }
 
