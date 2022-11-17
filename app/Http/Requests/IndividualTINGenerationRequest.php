@@ -25,7 +25,7 @@ class IndividualTINGenerationRequest extends FormRequest
     {
         return [
            
-                "bvn"=> ['required','integer','max:11','min:11'],
+                "bvn"=> ['required','integer','max:11','min:1'],
                 "nin" => ['nullable','integer'],
                 "title" => ['required',"string"],
                 "firstName" => ['required',"string"],
@@ -45,7 +45,7 @@ class IndividualTINGenerationRequest extends FormRequest
                 "lga" => ['required',"string"],
                 "state" => ['required',"string"],
                 "country" => ['required',"string"],
-                "dob" => ['required',"date_format:d-m-y"],
+                "dob" => ['required',"date_format:d-m-Y"],
         ];
     }
 }

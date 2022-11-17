@@ -24,11 +24,11 @@ class IndividualBioDataUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            "dob" => ['required',"date_format:d-m-y"],
+            "dob" => ['required',"date_format:d-m-Y"],
             "firstName" => ['required',"string"],
             "middleName" => ['nullable',"string"],
             "lastName" => ['required',"string"],
-            "bvn"=> ['required','integer','max:11','min:11'],
+            "bvn"=> ['required','integer','min:1', 'max:11'],
             "title" => ['required',"string"],
         ];
     }
