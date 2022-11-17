@@ -75,5 +75,6 @@ return [
     "nownowcbs_api_url" => env("NOWNOWCBS_API_URL"),
     "nownowcbs_web_url" => env("NOWNOWCBS_WEB_URL"),
     "nownowcbs_callback_url" => env("NOWNOWCBS_CALLBACK_URL"),
+    "jtb_tin_generation_api_base_url" => env("JTB_TIN_GENERATION_API_BASE_URL")
 
 ];

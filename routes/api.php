@@ -65,6 +65,13 @@ Route::post('/jtb-nonindividualtinvalidation', function (Request $request) {
     return JTBService::nonindividualTINVerification($request->tin);
 });
 
+Route::post('/jtb-individualGeneration', "JTBTINGenerationController@generateIndividualTIN");
+
+Route::post('/jtb-non-individualGeneration', "JTBTINGenerationController@generateNonIndividualTIN");
+
+Route::post('/jtb-update-individual-bio-data', "JTBTINGenerationController@updateIndividualBioData");
+
+
 
 Route::get('d', 'BuildingDepenciesController@insertBuildingDependencies');
 
