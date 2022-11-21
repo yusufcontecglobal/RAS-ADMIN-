@@ -1567,7 +1567,6 @@ class NewInvoiceServce
              $invoiceNumber = $request->invoice_number;
              $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumber)
              ->select(
-                 "invoices.payer_id as taxpayerID",
                  "invoices.assessment_id",
                  "invoices.reassessment_id",
                  "invoices.wht_assessment_id",
@@ -1579,12 +1578,6 @@ class NewInvoiceServce
                  "invoices.business_premise_assessment_id",
                  "invoices.id as invoiceID",
                  "invoices.invoice_number as invoiceNumber",
-                 "invoices.payment_status as paymentStatus",
-                 "invoices.amount_due as amountDue",
-                 "invoices.amount_paid as amountPaid",
-                 "invoices.description as description",
-                 "invoices.email as emailAddress",
-                 "invoices.phone_number as phoneNumber",
              )->get();
  
              $revenueStreamData =[];
@@ -1605,6 +1598,7 @@ class NewInvoiceServce
                             "invoices.invoice_number as invoiceNumber"
                         )
                         ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
  
                         
@@ -1622,6 +1616,7 @@ class NewInvoiceServce
                             "direct_assessments.id as itemId",
                             "invoices.invoice_number as invoiceNumber"
                         ) ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
                     
                         
@@ -1631,7 +1626,6 @@ class NewInvoiceServce
                     
                       if ($invoiceData->capital_gain_assessment_id !==0 && $invoiceData->capital_gain_assessment_id !==null) {
                         $revenueStream = CapitalGainAssessment::find($invoiceData->capital_gain_assessment_id);
-                        $tableToJionWith = "";
                         
                         $revenueStreamItem = DB::table("capital_gain_assessments")
                         ->where(['capital_gain_assessments.id'=>$invoiceData->capital_gain_assessment_id])
@@ -1640,6 +1634,7 @@ class NewInvoiceServce
                             "capital_gain_assessments.id as itemId",
                             "invoices.invoice_number as invoiceNumber"
                         ) ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
  
                         
@@ -1659,6 +1654,7 @@ class NewInvoiceServce
                             "business_premiss_assessments.id itemId",
                             "invoices.invoice_number as invoiceNumber"
                         ) ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
                         
                         $invoiceData->items = $revenueStreamItem;
@@ -1678,6 +1674,7 @@ class NewInvoiceServce
                             "monthly_assessments.id as itemId",
                             "invoices.invoice_number as invoiceNumber"
                         ) ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
                         
                         $invoiceData->items = $revenueStreamItem;
@@ -1696,6 +1693,7 @@ class NewInvoiceServce
                             "reassessments.id as itemId",
                             "invoices.invoice_number as invoiceNumber"
                         ) ->addSelect(DB::raw("'0' as isMDA"))
+                        ->addSelect(DB::raw("'0' as mdaId"))
                         ->addSelect(DB::raw("'1' as revenueTypeId"))->get();
                         
                         $invoiceData->items = $revenueStreamItem;
@@ -1715,6 +1713,7 @@ class NewInvoiceServce
                             "stamp_duty_assessment_records.id as itemId",
                             "invoices.invoice_number as invoiceNumber"
                          )->addSelect(DB::raw("'1' as revenueTypeId"))
+                         ->addSelect(DB::raw("'0' as mdaId"))
                          ->addSelect(DB::raw("'0' as isMDA"))->get();
  
                          
@@ -1735,6 +1734,7 @@ class NewInvoiceServce
                             ->select(                                
                                 "m_d_a_assessment_records.id as itemId",
                                 "m_d_a_assessment_records.revenue_type_id as revenueTypeId",
+                                "m_d_a_assessments.mda_id as mdaId",
                                 "invoices.invoice_number as invoiceNumber"
                             )->addSelect(DB::raw("'1' as isMDA"))->get();
  
@@ -1756,6 +1756,7 @@ class NewInvoiceServce
                                 "invoices.invoice_number as invoiceNumber"
                             )
                             ->addSelect(DB::raw("'1' as revenueTypeId"))
+                            ->addSelect(DB::raw("'0' as mdaId"))
                             ->addSelect(DB::raw("'0' as isMDA"))->get();
  
                             
