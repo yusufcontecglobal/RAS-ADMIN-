@@ -108,8 +108,8 @@ final class JTBTINGenerationService{
      */
     public static function tokenID()
     {
-        $tokenID = Cache::get('tokenID');
-        if (!Cache::has('tokenID')) {
+        $tokenID = Cache::get('tinGenerationTokenID');
+        if (!Cache::has('tinGenerationTokenID')) {
             $res = self::requestTokenID();
             if ($res['status'] && isset($res['data']['tokenId'])) $tokenID = $res['data']['tokenId'];
         }
@@ -149,7 +149,7 @@ final class JTBTINGenerationService{
     public static function cacheTokenID(array $res)
     {
         if ($res['status'] && isset($res['data']['tokenId'])) {
-            Cache::put('tokenID', $res['data']['tokenId'], now()->addMinutes(55));
+            Cache::put('tinGenerationTokenID', $res['data']['tokenId'], now()->addMinutes(55));
         }
     }
 
