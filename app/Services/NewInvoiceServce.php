@@ -970,11 +970,36 @@ class NewInvoiceServce
         $error = null;
         $status = false;
         
-        $request->validate(['invoice_number'=>['required',"array",'min:1']]);
+        $request->validate([
+            'phone'=>['nullable',"string","exists:users,phone"],
+            'taxpayer_id'=>['nullable',"string"],
+            'assessment_id'=>['nullable',"string"],
+            'invoice_number'=>['nullable',"string","exists:invoices,invoice_number"],
+            "per_page" => ['nullable',"integer"]
+        ],
+        [
+            "phone.exists" => "Invalid phone number provided",
+            "invoice_number.exists" => "Invalid invoice number provided"
+        ]
+       );
         try {
+            
+            
+            $invoiceNumbersStatus = self::getInvoicesFromListOfInputs($request);
 
-            $invoiceNumber = $request->invoice_number;
-            $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumber)
+            if($invoiceNumbersStatus['status'] ==false){
+                $responseMessage = $invoiceNumbersStatus['message'];
+                $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getAssessmentDetailsForPaymentSelection'));
+                return $res;
+            }
+            
+            $invoiceNumbers =[];
+            foreach($invoiceNumbersStatus['data'] as $number){
+                $invoiceNumbers[] = $number->invoiceNumber;
+            }
+            
+            $invoiceRecords = DB::table("invoices")->whereIn('invoice_number',$invoiceNumbers)
             ->select(
                 "invoices.payer_id as taxpayerID",
                 "invoices.assessment_id",
@@ -1174,12 +1199,6 @@ class NewInvoiceServce
                            ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
                            
                            ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
-                           
-                        //    ->leftJoin('m_d_a_item_mappings','m_d_a_item_mappings.subhead_item_id','m_d_a_revenue_subhead_items.id')
-                   
-                        //    ->leftJoin('m_d_a_frequencies','m_d_a_frequencies.id','m_d_a_item_mappings.frequency_id')
-    
-                        //    ->leftJoin('m_d_a_computations','m_d_a_computations.id','m_d_a_item_mappings.computation_id')
                            
                            ->leftJoin('m_d_a_assessments','m_d_a_assessments.mda_assessment_id','m_d_a_assessment_records.mda_assessment_id')
                            ->select(
@@ -1467,6 +1486,170 @@ class NewInvoiceServce
          $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
          write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
          return $res;
+     }
+     
+     /**This is to get the invoices base on a search parameters */
+     public static function getInvoicesFromListOfInputs(Request $request)
+     {
+         $IND = "IND";
+         $CMP = "CMP";
+         $INDAppID = 3;
+         $CMPAppID = 1;
+         $responseData = null;
+         $responseMessage = "";
+         $error = null;
+         $status = false;
+         
+         try {
+             $taxpayerData =null;
+             $invoiceData =null;
+             $taxpayerSubString ='';
+             $taxpayerData =null;
+             $taxpayerDataFromPhone =null;
+             $whtAssessment=null;
+             $monthlyAssessment =null;
+             $mdaAssessment =null;
+             $capitalGainAssessment =null;
+             $businessPremiseAssessment =null;
+             $landuseChargeAssessment = null;
+             $directAssessment =null;
+             $stampdutyAssessment =null;
+            
+             // The logic is to get taxpayer data and use same to check the invoices table and return all invoices related to that taxpayer that still has pending payments
+                 if($request->filled("invoice_number")){
+                     $invoiceData = DB::table("invoices")->where(['invoice_number' => $request->invoice_number])->whereRaw("amount_due > amount_paid")
+                     ->select(
+                     "invoices.invoice_number as invoiceNumber",                     
+                 );
+             }
+             elseif($request->filled("assessment_id")){//we need to go through all the assessments tables to know which will have a matching id
+                 $assessmentID = $request->assessment_id;
+                 
+                 $whtAssessment = WHTAssessment::where(['wht_assessment_id' =>$assessmentID])->first();
+                 $stampdutyAssessment = StampDutyAssessment::where(['stamp_duty_assessment_id' =>$assessmentID])->first();
+                 $businessPremiseAssessment = BusinessPremissAssessment::where(['business_premise_assessment_id' =>$assessmentID])->first();
+                 $landuseChargeAssessment = LandUseChargeAssessment::where(['land_use_charge_assessment_id' =>$assessmentID])->first();
+                 $capitalGainAssessment = CapitalGainAssessment::where(['capital_gain_assessment_id' =>$assessmentID])->first();
+                 $directAssessment = DirectAssessment::where(['assessment_id' =>$assessmentID])->first();
+                 $monthlyAssessment = Assessment::where(['assessment_id' =>$assessmentID])->first();
+                 $mdaAssessment = MDAAssessment::where(['mda_assessment_id' =>$assessmentID])->first();
+                 // Note: Reassessment can not be searched using assessment id
+             
+ 
+                 // Check which assessment will return data and use same to get the taxpayer information
+                 if(!is_null($landuseChargeAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['land_use_charge_assessment_id' => $landuseChargeAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+                 else if(!is_null($businessPremiseAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['business_premise_assessment_id' => $businessPremiseAssessment->id])->whereRaw("amount_due > amount_paid");
+                     
+                 }
+             
+                 else if(!is_null($mdaAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['mda_assessment_id' => $mdaAssessment->id])->whereRaw("amount_due > amount_paid");
+                     
+                 }
+                elseif(!is_null($monthlyAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['assessment_id' => $monthlyAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+                 else if(!is_null($directAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['direct_assessment_id' => $directAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+                 else if(!is_null($whtAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['wht_assessment_id' => $whtAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+                 
+                 elseif(!is_null($stampdutyAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['stamp_duty_assessment_id' => $stampdutyAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+ 
+                 elseif(!is_null($capitalGainAssessment))
+                 {
+                     $invoiceData = DB::table("invoices")->where(['capital_gain_assessment_id' => $capitalGainAssessment->id])->whereRaw("amount_due > amount_paid");
+                 }
+                 else{
+                     $responseMessage = "Invalid assessment id provided";
+                     $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                     write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+                     return $res;
+                 }
+ 
+                 $invoiceData = $invoiceData->select(
+                 "invoices.invoice_number as invoiceNumber"
+                 );
+                 
+             }
+             else{ 
+                 
+                 // If the user wants to search with taxpayer id
+                 if($request->filled("taxpayer_id")){
+                     $taxpayerSubString = substr($request->taxpayer_id,0,3);
+                     if($taxpayerSubString == $IND){
+                         $taxpayerData = Individual::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                     }elseif($taxpayerSubString == $CMP){
+                         $taxpayerData = Corporate::where(['taxpayer_id' => $request->taxpayer_id])->first();
+                     }
+                 }
+                 // If the use wants to search with phone
+                 if($request->filled("phone")){
+                    
+                     $user = User::where(['phone' => $request->phone])->first();
+                     if($user->application_id==$INDAppID){//this is an individual taxpayer
+                         $taxpayerDataFromPhone = Individual::find($user->individual_id);
+                     }elseif($user->application_id== $CMPAppID){//this is a corporate taxpayer
+                         $taxpayerDataFromPhone = Corporate::find($user->corporate_id);
+                     }
+                 }
+                 // Check which between phone and taxpayer ID returns data
+                 if($taxpayerDataFromPhone && !is_null($taxpayerDataFromPhone)){
+                     $taxpayerData = $taxpayerDataFromPhone;
+                 }
+                 // We nees to be sure that the search ruturned a value before proceeding
+                 if(!is_null($taxpayerData)){
+                 // Now using the taxpayerData above check the invoices table and fetch the corrensponding records
+                     $invoiceData = DB::table("invoices")->where(['phone_number' => $taxpayerData->phone])->whereRaw("invoices.amount_due > invoices.amount_paid")
+
+                     ->select(
+                        "invoices.invoice_number as invoiceNumber"
+                     )->orderBy("invoices.created_at",'DESC');
+                 }else{
+ 
+                     $responseMessage = "Invalid taxpayer Id or phone number provided";
+                     $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                     write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@searchInvoiceFromListOfInputs'));
+                     return $res;
+                 }
+                 // Check if there is pagination and paginate accordingly
+             }
+ 
+             if($request->filled("per_page")){
+                 $invoiceData =  $invoiceData->paginate((int) $request->per_page);
+             }else{
+                 $invoiceData =  $invoiceData->get();
+             }
+ 
+             if(!is_null($invoiceData) && count($invoiceData) > 0){
+                 $status = true;
+                 $responseData = $invoiceData;
+                 $responseMessage = "Invoices found";
+             }else{
+                 $responseMessage= "No data found";
+             }
+ 
+         } catch (Throwable $e) {
+             $responseMessage = 'Error has occured.';
+             $error = LogUtils::errorLog($e);
+         }
+
+         return ['status' => $status, "data" => $responseData,"message"=>$responseMessage];
+         
      }
 
      public function getTaxpayerDetails(Request $request)
