@@ -1313,9 +1313,25 @@ class InvoiceController extends Controller
         $newInvoiceService = new NewInvoiceServce();
         return $newInvoiceService->getTaxpayerDetails($request);
     }
+
+
     public function getInvoicesForPaymentSplitting(Request $request)
     {
         $newInvoiceService = new NewInvoiceServce();
         return $newInvoiceService->getInvoicesForPaymentSplitting($request);
+    }
+
+    /** For web interface multiple payment selection*/
+    public function getMultipleAssessmentsDetailsForWebPaymentSelection(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->getMultipleAssessmentsDetailsForWebPaymentSelection($request);
+    }
+
+    /** For web interface multiple payment selection*/
+    public function sendMultipleInvoiceDataToCBSUpdated(Request $request)
+    {
+        $newInvoiceService = new NewInvoiceServce();
+        return $newInvoiceService->sendMultipleInvoiceDataToCBSUpdated($request);
     }
 }
