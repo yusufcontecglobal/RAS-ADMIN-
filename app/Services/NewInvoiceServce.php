@@ -330,15 +330,18 @@ class NewInvoiceServce
                     "phoneNumber" => $phone,
                     "amount" => $amountDue,
                     "invoiceNumber" => $invoiceNumber,
-                    "itemPayments" => $itemPayments
+                    "itemPayments" => $itemPayments,
+                    "splitingDetails" =>self::getInvoicesForPaymentSplittingOnTheWeb([$invoiceNumber]),
                 ];
                 
                 $sendingData = Http::withHeaders(['Authorization' => "Bearer $bearerToken"])
                     ->post($url, $data);
+
                 if ($sendingData->status() == Response::HTTP_OK) {
                     if ($sendingData->object() != null && $sendingData->object()->status === true) {
                         $status = true;
                         $responseData = $sendingData->object()->response;
+                        
                         $responseMessage = $sendingData->object()->message;
                     } else {
                         $responseMessage =  $sendingData->object()->message;
@@ -416,7 +419,6 @@ class NewInvoiceServce
             
             $sendingData = Http::withHeaders(['Authorization' => "Bearer $bearerToken"])
                 ->post($url, $payload);
-
             if ($sendingData->status() == Response::HTTP_OK) {
                 if ($sendingData->object() != null && $sendingData->object()->status === true) {
                     $status = true;
@@ -2466,7 +2468,7 @@ class NewInvoiceServce
         }
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getAssessmentDetailsForPaymentSelection'));
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'InvoiceController@getMultipleAssessmentsDetailsForWebPaymentSelection'));
         return $res;
     }
 }
