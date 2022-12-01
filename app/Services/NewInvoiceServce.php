@@ -331,12 +331,11 @@ class NewInvoiceServce
                     "amount" => $amountDue,
                     "invoiceNumber" => $invoiceNumber,
                     "itemPayments" => $itemPayments,
-                    "splitingDetails" =>self::getInvoicesForPaymentSplittingOnTheWeb([$invoiceNumber]),
+                    "splitingDetails" =>self::getInvoicesForPaymentSplittingOnTheWeb([$invoiceNumber])
                 ];
                 
                 $sendingData = Http::withHeaders(['Authorization' => "Bearer $bearerToken"])
                     ->post($url, $data);
-
                 if ($sendingData->status() == Response::HTTP_OK) {
                     if ($sendingData->object() != null && $sendingData->object()->status === true) {
                         $status = true;
@@ -419,6 +418,7 @@ class NewInvoiceServce
             
             $sendingData = Http::withHeaders(['Authorization' => "Bearer $bearerToken"])
                 ->post($url, $payload);
+
             if ($sendingData->status() == Response::HTTP_OK) {
                 if ($sendingData->object() != null && $sendingData->object()->status === true) {
                     $status = true;

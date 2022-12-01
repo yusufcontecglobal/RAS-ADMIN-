@@ -311,7 +311,7 @@ class PaymentController extends Controller
 
     public function handleCbsPaymentNotification(Request $request)
     {
-        
+        info("Request",[$request]);
         $responseData = null;
         $error = null;
         $status = false;
