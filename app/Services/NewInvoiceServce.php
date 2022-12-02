@@ -1419,7 +1419,7 @@ class NewInvoiceServce
                  // We nees to be sure that the search ruturned a value before proceeding
                  if(!is_null($taxpayerData)){
                  // Now using the taxpayerData above check the invoices table and fetch the corrensponding records
-                     $invoiceData = DB::table("invoices")->where(['phone' => $taxpayerData->phone])->whereRaw("invoices.amount_due > invoices.amount_paid")
+                     $invoiceData = DB::table("invoices")->where(['invoices.phone_number' => $taxpayerData->phone])->whereRaw("invoices.amount_due > invoices.amount_paid")
                      ->leftJoin("corporates","corporates.taxpayer_id","invoices.payer_id")
                      ->leftJoin("individuals","individuals.taxpayer_id","invoices.payer_id")
                      
