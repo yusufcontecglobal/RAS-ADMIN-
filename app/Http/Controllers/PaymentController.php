@@ -282,11 +282,10 @@ class PaymentController extends Controller
 
             if ($proceed) {
                 $newInvoiceService = (new NewInvoiceServce)->sendInvoiceDataToCBS($request,$assessmentItemsData);
-                
+               
                 $status = $newInvoiceService['status'];
                 $responseMessage = $newInvoiceService['message'];
                 $responseData = $newInvoiceService['response'];
-
                 if ($newInvoiceService['status']) {
                     $invoiceNumber = $request->invoice_number;
                     // $requestID = $request->request_id;
