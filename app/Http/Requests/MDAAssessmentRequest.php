@@ -32,7 +32,7 @@ class MDAAssessmentRequest extends FormRequest
     {
         return [
             'assessment_array'=>['required','array','min:1'],
-            "assessment_array.*.revenue_item_id"=>[ "required","integer",'exists:m_d_a_item_mappings,subhead_item_id'],
+            "assessment_array.*.revenue_item_id"=>[ "required","integer",'exists:m_d_a_item_mappings,id'],
             "assessment_array.*.tax_base_amount"=>[ "required","numeric"],
             'created_by_app_id'=>['nullable','integer'],
             'amount'=>['nullable','numeric','min:10'],
