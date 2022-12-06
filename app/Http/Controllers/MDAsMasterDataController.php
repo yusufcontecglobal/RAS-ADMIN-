@@ -42,10 +42,20 @@ class MDAsMasterDataController extends Controller
             $mdaRefNo = $row[0];
             $mdaName = $row[1];
             $supervisory_mda_id = isset($row[2])? $row[2]:1;
+            $accNumber = $row[3];
+            $accName = $row[4];
+            $bankName = $row[5];
             $MDAs = MDATypes::updateOrCreate(
             //condition is same as the data to created, so need to pass the second argument
                 ['mda_ref_no'=>$mdaRefNo,'mda_name'=>$mdaName],
-                ['mda_ref_no'=>$mdaRefNo,'mda_name'=>$mdaName,"supervisory_mda_id"=>$supervisory_mda_id]
+                [
+                    'mda_ref_no'=>$mdaRefNo,
+                    'mda_name'=>$mdaName,
+                    "supervisory_mda_id"=>$supervisory_mda_id,
+                    "account_number" => $accNumber,
+                    "account_name" => $accName,
+                    "bank_name" => $bankName
+                    ]
                 );
         } 
         if($MDAs !==null){
