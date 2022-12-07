@@ -15,7 +15,6 @@ class MDAAssessmentRequest extends FormRequest
      */
     public function authorize()
     {
-        return true;
         $pass = false;
         $user = User::find(auth()->id());
         if($user->hasRole('revenue_editor') || $user->hasRole('revenue_manager') || $user->hasRole('individual_user') || $user->hasRole('corporate_editor')|| $user->hasRole('corporate_manager')){
