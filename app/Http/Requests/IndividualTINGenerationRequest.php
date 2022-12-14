@@ -25,7 +25,7 @@ class IndividualTINGenerationRequest extends FormRequest
     {
         return [
            
-                "bvn"=> ['required','integer','min:1','max:11'],
+                "bvn"=> ['required','integer'],
                 "nin" => ['nullable','integer'],
                 "title" => ['required',"string"],
                 "firstName" => ['required',"string"],

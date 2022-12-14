@@ -29,7 +29,8 @@ final class JTBTINGenerationService{
             $payload = $request->all();
             $response = Http::post($url, $payload);
             $res = self::handleJTBResponse($response);
-
+            $responseData = $res;
+            $status=true;
         }catch(Throwable $ex){
           
             $responseMessage = 'Error has occured.';
