@@ -424,16 +424,16 @@ class NewInvoiceServce
                     $status = true;
                     $responseData = $sendingData->object()->response;
                     $responseMessage = $sendingData->object()->message;
+                    $redirectURL = $baseWebURL . "get/payment_view/for/multiple/invoices?request_id=$requestID";
+                    $responseData->redirection_url = $redirectURL;
                 } else {
                     $responseMessage =  $sendingData->object()->message;
                 }
             } else {
-                $responseMessage = "Could not send data to CBS ";
+                 $responseMessage =  $sendingData->object()->message;
             }
 
-            $redirectURL = $baseWebURL . "get/payment_view/for/multiple/invoices?request_id=$requestID";
                     // $responseData['redirection_url'] = $redirectURL;
-            $responseData->redirection_url = $redirectURL;
             
         } catch (Throwable $e) {
             $responseMessage = 'Error has occured.';
@@ -2070,7 +2070,7 @@ class NewInvoiceServce
                     $revenueStream = Assessment::find($invoiceData->assessment_id);
                     
                     $revenueStreamItem = DB::table("monthly_assessments")->where([
-                        "assessment_id" => $revenueStream->assessment_id
+                        "monthly_assessments.assessment_id" => $revenueStream->assessment_id
                     ])
                     ->leftJoin("invoices","invoices.assessment_id","monthly_assessments.id")
                     ->select(

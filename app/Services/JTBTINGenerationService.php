@@ -28,7 +28,8 @@ final class JTBTINGenerationService{
             $url .= 'NIBSS/TinGeneration?tokenid=' . $tokenID;
             $payload = $request->all();
             $response = Http::post($url, $payload);
-            $res = self::handleJTBResponse($response);
+            // $res = self::handleJTBResponse($response);
+            $res = $response->object();
             $responseData = $res;
             $status=true;
         }catch(Throwable $ex){
@@ -59,7 +60,8 @@ final class JTBTINGenerationService{
             $url .= 'CAC/TinGeneration?tokenid=' . $tokenID;
             $payload = $request->all();
             $response = Http::post($url, $payload);
-            $res = self::handleJTBResponse($response);
+            // $res = self::handleJTBResponse($response);
+            $res = $response->object();
             $responseData = $res;
             $status = true;
             
