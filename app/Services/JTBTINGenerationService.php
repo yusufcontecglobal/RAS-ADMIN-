@@ -4,6 +4,7 @@ namespace App\Services;
 use App\Http\Requests\IndividualBioDataUpdateRequest;
 use App\Http\Requests\IndividualTINGenerationRequest;
 use App\Http\Requests\NonIndividualTINGenerationRequest;
+use App\Models\Corporate;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -60,8 +61,7 @@ final class JTBTINGenerationService{
             $url .= 'CAC/TinGeneration?tokenid=' . $tokenID;
             $payload = $request->all();
             $response = Http::post($url, $payload);
-            // $res = self::handleJTBResponse($response);
-            $res = $response->object();
+            $res = self::handleJTBResponse($response);
             $responseData = $res;
             $status = true;
             
@@ -212,5 +212,20 @@ final class JTBTINGenerationService{
             'error' => $error,
             'status_code' => $statusCode,
         ];
+    }
+
+    public static function updateCorporateJTBTINRecords(Corporate $corporate)
+    {
+        if($corporate &&  !is_null($corporate->tin)) return;
+        $request = new NonIndividualTINGenerationRequest();
+        $tinGenerationResponse = JTBTINGenerationService::nonIndividualTINGeneration($request);
+        if($tinGenerationResponse['status'] == false && $tinGenerationResponse['message']== 'Failed.') return;
+
+        // Update the coresponding corporate record on creation
+        $tinNumber = $tinGenerationResponse['data']->TaxpayerInfo->TIN;
+       return  Corporate::where(['id' => $corporate->id])->update([
+            "tin" => $tinNumber
+        ]);
+
     }
 }

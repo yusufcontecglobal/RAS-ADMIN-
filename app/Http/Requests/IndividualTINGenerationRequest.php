@@ -36,7 +36,7 @@ class IndividualTINGenerationRequest extends FormRequest
                 "occupation" => ['required',"string"],
                 "nationality" => ['required',"string"],
                 "email" => ['required',"string"],
-                "photo" => "required|image|mimes:jpeg,png,jpg",
+                "photo" => "nullable|image|mimes:jpeg,png,jpg",
                 "phone2" => ['nullable',"string"],
                 "phone1" => ['required',"string"],
                 "houseNo" => ['required',"string"],

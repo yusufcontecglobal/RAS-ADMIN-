@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Corporate;
 use App\Services\CbsService;
+use App\Services\JTBTINGenerationService;
 use App\Services\UserService;
 
 class CorporateObserver
@@ -24,6 +25,7 @@ class CorporateObserver
     public function created(Corporate $corporate)
     {
         CbsService::createCorporateStateTin($corporate);
+        JTBTINGenerationService::updateCorporateJTBTINRecords($corporate);
     }
 
     /**
