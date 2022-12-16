@@ -51,29 +51,14 @@ final class JTBTINGenerationService{
      */
     public static function nonIndividualTINGeneration(NonIndividualTINGenerationRequest $request)
     {
-        $responseData = null;
-        $responseMessage = '';
-        $error = null;
-        $status = false;
-        try{
-            $url = config('const.jtb_tin_generation_api_base_url');
-            $tokenID = self::tokenID();
-            $url .= 'CAC/TinGeneration?tokenid=' . $tokenID;
-            $payload = $request->all();
-            $response = Http::post($url, $payload);
-            $res = self::handleJTBResponse($response);
-            $responseData = $res;
-            $status = true;
-            
-        }catch(Throwable $ex){
-          
-            $responseMessage = 'Error has occured.';
-            $error = LogUtils::errorLog($ex);
-        }
-
-        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'JTBTINGenerationController#nonIndividualTINGeneration'));
+        $url = config('const.jtb_tin_generation_api_base_url');
+        $tokenID = self::tokenID();
+        $url .= 'CAC/TinGeneration?tokenid=' . $tokenID;
+        $payload = $request->all();
+        $response = Http::post($url, $payload);
+        $res = self::handleJTBResponse($response);
         return $res;
+ 
     }
     /**
      *
