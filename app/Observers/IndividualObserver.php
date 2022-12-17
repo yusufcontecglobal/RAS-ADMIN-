@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Individual;
 use App\Services\CbsService;
+use App\Services\JTBTINGenerationService;
 
 class IndividualObserver
 {
@@ -17,6 +18,7 @@ class IndividualObserver
     public function created(Individual $individual)
     {
         CbsService::createIndividualStateTin($individual);
+        JTBTINGenerationService::updateIndividualJTBTINRecords($individual);
     }
 
     /**

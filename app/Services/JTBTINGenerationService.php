@@ -5,6 +5,7 @@ use App\Http\Requests\IndividualBioDataUpdateRequest;
 use App\Http\Requests\IndividualTINGenerationRequest;
 use App\Http\Requests\NonIndividualTINGenerationRequest;
 use App\Models\Corporate;
+use App\Models\Individual;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -209,6 +210,21 @@ final class JTBTINGenerationService{
         // Update the coresponding corporate record on creation
         $tinNumber = $tinGenerationResponse['data']->TaxpayerInfo->TIN;
        return  Corporate::where(['id' => $corporate->id])->update([
+            "tin" => $tinNumber
+        ]);
+
+    }
+
+    public static function updateIndividualJTBTINRecords(Individual $individual)
+    {
+        if($individual &&  !is_null($individual->tin)) return;
+        $request = new IndividualTINGenerationRequest();
+        $tinGenerationResponse = JTBTINGenerationService::individualTINGeneration($request);
+        if($tinGenerationResponse['status'] == false && $tinGenerationResponse['message']== 'Failed.') return;
+
+        // Update the coresponding corporate record on creation
+        $tinNumber = $tinGenerationResponse['data']->TaxpayerInfo->TIN;
+       return  Individual::where(['id' => $individual->id])->update([
             "tin" => $tinNumber
         ]);
 
