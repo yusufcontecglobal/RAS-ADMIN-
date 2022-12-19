@@ -332,7 +332,7 @@ class PaymentController extends Controller
             "ItemListPaidFor" =>"nullable"
         ]);
 
-        // info("Request",$request->toArray());
+        info("Request",$request->toArray());
         DB::beginTransaction();
         try {
             $assessmentID ="";//the string assessment DI
