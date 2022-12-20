@@ -333,6 +333,7 @@ class PaymentController extends Controller
         ]);
 
         info("Request",$request->toArray());
+        
         DB::beginTransaction();
         try {
             $assessmentID ="";//the string assessment DI

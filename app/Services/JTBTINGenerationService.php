@@ -20,6 +20,7 @@ final class JTBTINGenerationService{
      */
     public static function individualTINGeneration(IndividualTINGenerationRequest $request)
     {
+
         $responseData = null;
         $responseMessage = '';
         $error = null;
@@ -28,7 +29,29 @@ final class JTBTINGenerationService{
             $url = config('const.jtb_tin_generation_api_base_url');
             $tokenID = self::tokenID();
             $url .= 'NIBSS/TinGeneration?tokenid=' . $tokenID;
-            $payload = $request->all();
+            $payload = [
+                "bvn"=> $request->bvn,
+                "nin"=> $request->nin,
+                "title"=> $request->title,
+                "firstName"=> $request->first_name,
+                "middleName"=> "",//leave null for now
+                "lastName" =>$request->surname,
+                "gender" => $request->gender,
+                "stateOfOrigin" => "FCT",
+                "nationality" => $request->nationality,
+                "email" => $request->email,
+                "photo" => "base 02",//leave it at handcoded for now
+                "phone2" => "",//leave blank for now
+                "phone1" =>$request->phone,
+                "houseNo"=> "112",//this will be changed when going live
+                "city" => "Wuse 2",//this will be changed when going live
+                "streetName" => $request->home_address,
+                "lga" => "municipal",//this will be changed when going live
+                "state"=> "FCT",//this will be looked into 
+                "country" => $request->nationality,
+                "dob" => $request->date_of_birth,
+                "occupation" =>$request->occupation
+            ];
             $response = Http::post($url, $payload);
             // $res = self::handleJTBResponse($response);
             $res = $response->object();

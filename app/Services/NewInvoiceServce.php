@@ -427,7 +427,7 @@ class NewInvoiceServce
                     $redirectURL = $baseWebURL . "get/payment_view/for/multiple/invoices?request_id=$requestID";
                     $responseData->redirection_url = $redirectURL;
                 } else {
-                    $responseMessage =  $sendingData->object()->message;
+                    $responseMessage =  "No response from CBS";
                 }
             } else {
                  $responseMessage =  $sendingData->object()->message;
