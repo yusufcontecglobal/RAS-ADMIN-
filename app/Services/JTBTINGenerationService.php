@@ -24,6 +24,7 @@ final class JTBTINGenerationService{
         $url = config('const.jtb_tin_generation_api_base_url');
         $tokenID = self::tokenID();
         $url .= 'NIBSS/TinGeneration?tokenid=' . $tokenID;
+        
         $payload = [
             "bvn"=> $request->bvn,
             "nin"=> $request->nin,
@@ -41,7 +42,7 @@ final class JTBTINGenerationService{
             "houseNo"=> "112",//this will be changed when going live
             "city" => "Wuse 2",//this will be changed when going live
             "streetName" => $request->home_address,
-            "lga" => "municipal",//this will be changed when going live
+            "lga" => $request->lga_code,//this will be changed when going live
             "state"=> "FCT",//this will be looked into 
             "country" => $request->nationality,
             "dob" => $request->date_of_birth,
