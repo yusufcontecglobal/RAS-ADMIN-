@@ -118,7 +118,7 @@ class MDAServices {
                    $revenueFrequency = MDAFrequency::find($itemTypes->frequency_id);
 
                     $assessmentRecordsData = [  
-                        'mda_assessment_type_id' => $itemTypes->id,
+                        'mda_assessment_type_id' => $itemTypes->subhead_item_id,
                         'mda_assessment_id' => $mdaAssessmentID,
                         'revenue_type_id' => $itemTypes->revenue_type_id,
                         'year' => $request->year,
@@ -132,11 +132,13 @@ class MDAServices {
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::ONEOFPAYMENT){
 
-                        $existingAssessment = MDAAssessmentRecord::where([
-                            'mda_assessment_type_id'=>$assessments['revenue_item_id'],
+                        $existingAssessment = DB::table("m_d_a_assessment_records")->where([
+                            'mda_assessment_type_id'=>$itemTypes->subhead_item_id,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
-                        ])->first();
+                        ])
+                        ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
+                        ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
  
                         if($existingAssessment){
 
@@ -150,12 +152,14 @@ class MDAServices {
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::YEARLY)
                     {
-                        $existingAssessment = MDAAssessmentRecord::where([
-                           "mda_assessment_type_id" => $assessments['revenue_item_id'],
+                        $existingAssessment = DB::table('m_d_a_assessment_records')->where([
+                           "mda_assessment_type_id" =>$itemTypes->subhead_item_id,
                             'year' => $request->year,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
-                        ])->first();
+                        ])
+                        ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
+                        ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
  
                         if($existingAssessment){
 
@@ -169,13 +173,15 @@ class MDAServices {
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::MONTHLY)
                     {
-                        $existingAssessment = MDAAssessmentRecord::where([
+                        $existingAssessment =  DB::table('m_d_a_assessment_records')->where([
                            "mda_assessment_type_id" => $assessments['revenue_item_id'],
                             'year' => $request->year,
                             'month' => $request->month,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
-                        ])->first();
+                    ])                        
+                    ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
+                    ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
  
                         if($existingAssessment){
 
@@ -440,18 +446,13 @@ class MDAServices {
                 $assessmentRecords = DB::table("m_d_a_assessment_records")->where(
                     ['m_d_a_assessment_records.mda_assessment_id' => $mdaAssessment->mda_assessment_id]
                 )
+
                 ->leftJoin('m_d_a_revenue_subhead_items','m_d_a_revenue_subhead_items.id','m_d_a_assessment_records.mda_assessment_type_id')
                 
                 
                 ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
                 
                 ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
-                
-                ->leftJoin('m_d_a_item_mappings','m_d_a_item_mappings.subhead_item_id','m_d_a_revenue_subhead_items.id')
-                
-                ->leftJoin('m_d_a_frequencies','m_d_a_frequencies.id','m_d_a_item_mappings.frequency_id')
-
-                ->leftJoin('m_d_a_computations','m_d_a_computations.id','m_d_a_item_mappings.computation_id')
                 
                 ->leftJoin('m_d_a_assessments','m_d_a_assessments.mda_assessment_id','m_d_a_assessment_records.mda_assessment_id')
                 
@@ -464,11 +465,10 @@ class MDAServices {
                 ->select(
                 'm_d_a_assessment_records.*',
                 'm_d_a_assessment_records.tax_base_amount as amount_assessed',
-                // 'm_d_a_assessment_records.mda_assessment_id',
+                
                 'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_code',
                 'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_name',
-                'm_d_a_frequencies.mda_frequency',
-                'm_d_a_computations.mda_computation_name',
+                
                 'm_d_a_revenue_sub_heads.mda_revenue_subhead_code',
                 'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_subhead',
                 'm_d_a_revenue_heads.mda_revenue_code',
@@ -480,11 +480,6 @@ class MDAServices {
                     END
                 ) AS taxpayer_name')
                 )->get();
-
-
-                // $corporateTaxPayerQuery[] = [['corporates.taxpayer_id', '=', $mdaAssessment->taxpayer_id]];
-                
-                // $individualTaxPayerQuery[] = [['individuals.taxpayer_id', '=', $mdaAssessment->taxpayer_id]];
                
                 $corporateTaxPayer =  DB::table('corporates')
                     ->where(['corporates.taxpayer_id'=> $mdaAssessment->taxpayer_id])
@@ -515,7 +510,7 @@ class MDAServices {
                 $mdaAssessment->corporate = $corporateTaxPayer;
                 $mdaAssessment->invoice = Invoice::where(['mda_assessment_id'=>$mdaAssessment->id])->first();
                 $status = true;
-                $responseMessage = "Query ok";
+                $responseMessage = "Query ok and data was found";
             }else{
                 $responseMessage = "No data found";
             }
