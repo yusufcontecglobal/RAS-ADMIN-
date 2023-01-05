@@ -142,7 +142,7 @@ class MDAServices {
  
                         if($existingAssessment){
 
-                            $responseMessage = "Item of type $itemTypes->mda_revenue_subhead_item_name already has assessment generated for it. This should be done once";
+                            $responseMessage = " $existingAssessment->mda_revenue_subhead_item_name already has assessment generated for it. This should be done once";
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
@@ -163,7 +163,7 @@ class MDAServices {
  
                         if($existingAssessment){
 
-                            $responseMessage = "$itemTypes->mda_revenue_subhead_item_name already has assessment generated for this year $request->year";
+                            $responseMessage = "$existingAssessment->mda_revenue_subhead_item_name already has assessment generated for this year $request->year";
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
@@ -185,7 +185,7 @@ class MDAServices {
  
                         if($existingAssessment){
 
-                            $responseMessage = "$itemTypes->mda_revenue_subhead_item_name for this month ". Carbon::parse($request->month)->format("F");
+                            $responseMessage = "$existingAssessment->mda_revenue_subhead_item_name for this month ". Carbon::parse($request->month)->format("F");
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
