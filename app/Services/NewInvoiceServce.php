@@ -427,13 +427,11 @@ class NewInvoiceServce
                     $redirectURL = $baseWebURL . "get/payment_view/for/multiple/invoices?request_id=$requestID";
                     $responseData->redirection_url = $redirectURL;
                 } else {
-                    $responseMessage =  "No response from CBS";
+                    $responseMessage =  $sendingData->object()->message;
                 }
             } else {
-                 $responseMessage =  $sendingData->object()->message;
+                 $responseMessage =  "Could not send data to CBS";
             }
-
-                    // $responseData['redirection_url'] = $redirectURL;
             
         } catch (Throwable $e) {
             $responseMessage = 'Error has occured.';
