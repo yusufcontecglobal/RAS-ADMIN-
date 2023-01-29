@@ -481,8 +481,6 @@ class CorporateController extends Controller
 
         // validate corporate id to edit
         $request->validate([
-            // something to use and find corporate
-            // use tin or rin instead?
             'id' => 'required|integer|exists:corporates,id',
         ]);
 
