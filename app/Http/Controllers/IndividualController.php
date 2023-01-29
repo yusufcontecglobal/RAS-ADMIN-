@@ -591,6 +591,7 @@ class IndividualController extends Controller
             'occupation' => 'nullable|string|max:255',
             'home_address' => 'nullable|string',
             'zip_code' => 'nullable|string',
+            "taxpayer_id" => ['nullable',"string","max:225"]
         ]);
 
         try {

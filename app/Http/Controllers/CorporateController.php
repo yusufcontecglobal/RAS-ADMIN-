@@ -87,7 +87,7 @@ class CorporateController extends Controller
             'status' => 'nullable|boolean',
             'email_2' => 'nullable|email|max:255',
             'contact_address' => 'nullable|string|max:255',
-
+            "taxpayer_id" => ['nullable',"string","max:225"],
             'parent_taxpayer_id' => 'nullable|string',
         ]);
 
