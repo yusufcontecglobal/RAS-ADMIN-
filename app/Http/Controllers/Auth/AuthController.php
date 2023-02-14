@@ -6,6 +6,7 @@ use App\Events\LoginSuccess;
 use App\Http\Controllers\Controller;
 use App\Models\Corporate;
 use App\Models\Individual;
+use App\Models\Role;
 use App\Models\Timeline;
 use App\Models\UserAgent;
 use App\User;
@@ -251,6 +252,9 @@ class AuthController extends Controller
                 $this->incrementLoginAttempts($request);
             } else {
                 $responseData = $request->user();
+                $user = Auth::user();
+                $role = Role::find($user->role_id);
+                $responseData->role = $role;
                 $responseMessage = 'Login credentials valid.';
                 $status = true;
 
