@@ -965,43 +965,41 @@ class MDAsMasterDataController extends Controller
             'per_page' => ['nullable','integer']
         ]);
         try{
-            $mdaToItemsMappings = DB::table("m_d_a_item_mappings")->where(['mda_id' => $request->mda_id])->pluck('subhead_item_id');
+
+            $releatedItemsToMDAId = DB::table("m_d_a_item_mappings")
+
+                ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_item_mappings.subhead_item_id")
+
+                ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
+
+                ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
+
+                ->leftJoin('m_d_a_frequencies','m_d_a_frequencies.id','m_d_a_item_mappings.frequency_id')
+
+                ->leftJoin('m_d_a_computations','m_d_a_computations.id','m_d_a_item_mappings.computation_id')
+
+                ->where("m_d_a_item_mappings.mda_id", $request->mda_id)
+                ->select(
+                    'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_code',
+                    'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_name',
+                    'm_d_a_revenue_subhead_items.revenue_type_id',
+                    'm_d_a_item_mappings.tax_base_amount',
+                    'm_d_a_item_mappings.tax_amount',
+                    'm_d_a_item_mappings.percentage',
+                    'm_d_a_item_mappings.subhead_item_id as revenue_item_id',
+                    'm_d_a_item_mappings.frequency_id',
+                    'm_d_a_item_mappings.computation_id',
+                    'm_d_a_item_mappings.status',
+                    'm_d_a_item_mappings.id as subhead_item_id',
+                    'm_d_a_item_mappings.id',
+                    'm_d_a_computations.mda_computation_name as computation_name',       
+                    'm_d_a_frequencies.mda_frequency as frequency_name',
+                    'm_d_a_revenue_sub_heads.mda_revenue_rule_name',
+                    'm_d_a_revenue_sub_heads.mda_revenue_subhead_code',
+                    'm_d_a_revenue_heads.mda_revenue_code',
+                    'm_d_a_revenue_heads.mda_revenue_name'
+                );
             
-            $releatedItemsToMDAId = DB::table('m_d_a_revenue_subhead_items')
-                                    ->whereIn('m_d_a_revenue_subhead_items.id',$mdaToItemsMappings)
-                                    ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
-
-                                    ->leftJoin('m_d_a_item_mappings','m_d_a_item_mappings.subhead_item_id','m_d_a_revenue_subhead_items.id')
-
-                                    ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
-
-                                    ->leftJoin('m_d_a_frequencies','m_d_a_frequencies.id','m_d_a_item_mappings.frequency_id')
-
-                                    ->leftJoin('m_d_a_computations','m_d_a_computations.id','m_d_a_item_mappings.computation_id')
-                                    
-                                    ->select(
-                                        'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_code',
-                                        'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_name',
-                                        'm_d_a_revenue_subhead_items.revenue_type_id',
-                                        'm_d_a_item_mappings.tax_base_amount',
-                                        'm_d_a_item_mappings.tax_amount',
-                                        'm_d_a_item_mappings.percentage',
-                                        'm_d_a_item_mappings.subhead_item_id as revenue_item_id',
-                                        'm_d_a_item_mappings.frequency_id',
-                                        'm_d_a_item_mappings.computation_id',
-                                        'm_d_a_item_mappings.status',
-                                        'm_d_a_item_mappings.id as subhead_item_id',
-                                        'm_d_a_item_mappings.id',
-                                        'm_d_a_revenue_sub_heads.mda_revenue_rule_name',
-                                        'm_d_a_revenue_sub_heads.mda_revenue_subhead_code',
-                                        'm_d_a_revenue_heads.mda_revenue_code',
-                                        
-                                        'm_d_a_revenue_heads.mda_revenue_name',
-                                        
-                                        'm_d_a_computations.mda_computation_name as computation_name',
-                                        
-                                        'm_d_a_frequencies.mda_frequency as frequency_name'
-                                    );
             if($request->per_page){
                 $responseData = $releatedItemsToMDAId->paginate((int) $request->per_page);
             }
