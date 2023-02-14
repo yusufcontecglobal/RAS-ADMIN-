@@ -163,6 +163,7 @@ class AuthController extends Controller
 
                 // get the authenticated user
                 $user = $request->user();
+                $role = Role::find($user->role_id);
 
                 // remember user?
                 if ($request->remember_me) {
@@ -194,6 +195,7 @@ class AuthController extends Controller
                     'token_type' => 'Bearer',
                     'expires_at' => Carbon::parse($tokenResult->token->expires_at)->toDateTimeString(),
                     'user' => $user,
+                    "role" => $role
                     // "taxpayer_details" => $userTaxpayerDetails,
                 ];
 
