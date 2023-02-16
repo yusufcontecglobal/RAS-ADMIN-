@@ -24,8 +24,8 @@ class CorporateObserver
      */
     public function created(Corporate $corporate)
     {
-        CbsService::createCorporateStateTin($corporate);
-        JTBTINGenerationService::updateCorporateJTBTINRecords($corporate);
+        // CbsService::createCorporateStateTin($corporate);
+        // JTBTINGenerationService::updateCorporateJTBTINRecords($corporate);
     }
 
     /**
