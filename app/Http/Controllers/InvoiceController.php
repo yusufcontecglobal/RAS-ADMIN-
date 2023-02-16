@@ -1277,11 +1277,6 @@ class InvoiceController extends Controller
         return response()->json($res);
     }
 
-    // public function sendInvoiceDataToCBS(Request $request)
-    // {
-    //     $newInvoiceService = new NewInvoiceServce();
-    //     return $newInvoiceService->sendInvoiceDataToCBS($request);
-    // }
     
     public function getAssessmentDetailsForPaymentSelection(Request $request)
     {

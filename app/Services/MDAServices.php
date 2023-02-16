@@ -110,7 +110,7 @@ class MDAServices {
             $transactionAmount = 0;//All the transactions sumed up together will make up this
 
             if ($taxpayer) { //if  taxpayer exists which must be, do all the calculation her
-                $mdaAssessmentID = TokenGenerator::makeMDAID(); //this id will be unique to the stamp duty assessment table and will be used to group assessment records table
+                $mdaAssessmentID = TokenGenerator::makeMDAID(); 
                 foreach ($request->assessment_array as $assessments) {
                     $itemTypes = MDAItemMapping::find($assessments['revenue_item_id']);
                    $revenueComputationType = MDAComputation::find($itemTypes->computation_id);
@@ -529,7 +529,6 @@ class MDAServices {
 
     public function forwardObjection(Request $request)
     {
-
         $responseData = null;
         $error = null;
         $status = false;

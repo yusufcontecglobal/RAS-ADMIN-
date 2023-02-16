@@ -565,7 +565,7 @@ class NewInvoiceServce
                         "stamp_duty_assessment_records.id",
                         "stamp_duty_instrument_types.instrument_type as item_name"
                     )->get();
-                    }
+                }
                 
                 if ($invoiceData->mda_assessment_id !==0 && $invoiceData->mda_assessment_id !==null) {
                     $revenueStream = MDAAssessment::find($invoiceData->mda_assessment_id);
@@ -574,17 +574,6 @@ class NewInvoiceServce
                         ])
                         ->leftJoin('m_d_a_revenue_subhead_items','m_d_a_revenue_subhead_items.id','m_d_a_assessment_records.mda_assessment_type_id')
                         
-                        ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
-                        
-                        ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
-                        
-                        ->leftJoin('m_d_a_item_mappings','m_d_a_item_mappings.subhead_item_id','m_d_a_revenue_subhead_items.id')
-                
-                        ->leftJoin('m_d_a_frequencies','m_d_a_frequencies.id','m_d_a_item_mappings.frequency_id')
-
-                        ->leftJoin('m_d_a_computations','m_d_a_computations.id','m_d_a_item_mappings.computation_id')
-                        
-                        ->leftJoin('m_d_a_assessments','m_d_a_assessments.mda_assessment_id','m_d_a_assessment_records.mda_assessment_id')
                         ->select(
                             DB::raw("Round(m_d_a_assessment_records.tax_base_amount - m_d_a_assessment_records.amount_paid,2) as amount_due"),
                             "m_d_a_assessment_records.amount_paid",
