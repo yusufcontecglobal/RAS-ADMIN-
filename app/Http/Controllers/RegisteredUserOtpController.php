@@ -122,7 +122,7 @@ class RegisteredUserOtpController extends Controller
             }
         } catch (Throwable $e) {
             $response["message"]  = "An error occurred";
-            $error = LogUtils::errorLog($e->getMessage());
+            $error = LogUtils::errorLog($e);
         }
 
         $res = AppHttpUtils::responseStructure($response['message'], $response["status"]);
