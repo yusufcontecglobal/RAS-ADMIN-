@@ -117,10 +117,9 @@ Route::group(['middleware' => 'auth:api'], function () {
 | START Auth-Required routes
 |--------------------------------------------------------------------------
 */
-
-// Route::group([
-//     'middleware' => 'auth:api'
-// ], function () {
+Route::group([
+    'middleware' => 'auth:api'
+], function () {
     // Route::group(['middleware' => ['role:revenue_super_admin']], function () {
         Route::delete('users/delete/{id}', 'UserController@deleteRevenueManager');
         Route::post('tasks/execute', 'ScheduledTaskController@execute');
@@ -717,7 +716,7 @@ Route::group(['middleware' => 'auth:api'], function () {
 
     // DASHBOARD API's
     Route::post('dashboard/yearly-taxpaid', 'DashboardController@yearlyTaxPaid');
-//sssssssss});
+});
 
 
 /*
