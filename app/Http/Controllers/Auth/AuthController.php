@@ -6,6 +6,7 @@ use App\Events\LoginSuccess;
 use App\Http\Controllers\Controller;
 use App\Models\Corporate;
 use App\Models\Individual;
+use App\Models\Role;
 use App\Models\Timeline;
 use App\Models\UserAgent;
 use App\User;
@@ -162,6 +163,7 @@ class AuthController extends Controller
 
                 // get the authenticated user
                 $user = $request->user();
+                $role = Role::find($user->role_id);
 
                 // remember user?
                 if ($request->remember_me) {
@@ -193,6 +195,7 @@ class AuthController extends Controller
                     'token_type' => 'Bearer',
                     'expires_at' => Carbon::parse($tokenResult->token->expires_at)->toDateTimeString(),
                     'user' => $user,
+                    "role" => $role
                     // "taxpayer_details" => $userTaxpayerDetails,
                 ];
 
@@ -251,6 +254,9 @@ class AuthController extends Controller
                 $this->incrementLoginAttempts($request);
             } else {
                 $responseData = $request->user();
+                $user = Auth::user();
+                $role = Role::find($user->role_id);
+                $responseData->role = $role;
                 $responseMessage = 'Login credentials valid.';
                 $status = true;
 
