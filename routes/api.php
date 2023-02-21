@@ -125,10 +125,10 @@ Route::group(['middleware' => 'auth:api'], function () {
 | START Auth-Required routes
 |--------------------------------------------------------------------------
 */
-Route::group([
-    'middleware' => 'auth:api'
-], function () {
-    Route::group(['middleware' => ['role:revenue_super_admin']], function () {
+// Route::group([
+    // 'middleware' => 'auth:api'
+// ], function () {
+    // Route::group(['middleware' => ['role:revenue_super_admin']], function () {
         Route::delete('users/delete/{id}', 'UserController@deleteRevenueManager');
         Route::post('tasks/execute', 'ScheduledTaskController@execute');
         Route::post('tasks/list', 'ScheduledTaskController@index');
@@ -159,7 +159,7 @@ Route::group([
 
             Route::post('/update_an_item', [MDAsMasterDataController::class, 'updateAnItem']);
         });
-    });
+    // });
 
     Route::group(['middleware' => ['role:revenue_super_admin.revenue_manager.revenue_editor']], function () {
         Route::post('inactive-individual', 'AssetController@getDeactivatedTaxpayer');
@@ -724,7 +724,7 @@ Route::group([
 
     // DASHBOARD API's
     Route::post('dashboard/yearly-taxpaid', 'DashboardController@yearlyTaxPaid');
-});
+// });
 
 
 /*
