@@ -380,10 +380,20 @@ final class DbUtils
     public static function createStates()
     {
         try {
-
-            for ($i = 0; $i < count(State::LGAS); $i++) {
-                $lga = State::LGAS[$i];
-                State::updateOrCreate(['name' => $lga['name']], ['name' => $lga['name'], 'lga_code' => $lga['lga_code']]);
+            $rows =  Excel::toArray(new WithholdingTaxPaymentTypesImport ,storage_path('files/local_governments.xlsx'));
+         foreach($rows[0] as $row){
+            if($row[1] ==null){//skip empty rows in the excel sheet
+                continue;
+            }
+            $name = $row[0];
+            $code = $row[1];
+           
+                State::updateOrCreate(
+                    ['name' => $name], 
+                    [
+                        'name' => $name, 
+                        'lga_code' => $code
+                ]);
             }
 
             return true;
