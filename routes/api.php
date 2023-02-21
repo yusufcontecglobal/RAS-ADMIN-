@@ -58,11 +58,19 @@ Route::post('/send-sms', function (Request $request) {
 });
 
 Route::post('/jtb-individualtinvalidation', function (Request $request) {
-    return JTBService::individualTINVerification($request->tin);
+    // This method will be enabled later
+    // return JTBService::individualTINVerification($request->tin);
+    $res = AppHttpUtils::responseStructure("", true, null);
+        write_log(LogUtils::getLogData($request, null ? null : $res, 'MDAAssessmentController@forwardObjection'));
+        return $res;
 });
 
 Route::post('/jtb-nonindividualtinvalidation', function (Request $request) {
-    return JTBService::nonindividualTINVerification($request->tin);
+    // This method will be enabled later
+    // return JTBService::nonindividualTINVerification($request->tin);
+    $res = AppHttpUtils::responseStructure("", true, null);
+    write_log(LogUtils::getLogData($request, null ? null : $res, 'MDAAssessmentController@forwardObjection'));
+    return $res;
 });
 
 ############################################

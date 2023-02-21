@@ -286,7 +286,8 @@ class PaymentController extends Controller
                 $status = $newInvoiceService['status'];
                 $responseMessage = $newInvoiceService['message'];
                 $responseData = $newInvoiceService['response'];
-                if ($newInvoiceService['status']) {
+                
+                if ($newInvoiceService['status'] == true) {
                     $invoiceNumber = $request->invoice_number;
                     // $requestID = $request->request_id;
                     $requestID = $responseData->request_id;
