@@ -17,10 +17,10 @@ class MasterDataSeeder extends Seeder
      */
     public function run()
     {
-        // (new ConfigController())->setUp(new Request);
-        // (new LGATownWardController)->store(new Request);
-        // (new MDAsMasterDataController)->mdaSetp(new Request);
-        // (new ConfigController)->setupForOtherMasterData(new Request);
+        (new ConfigController())->setUp(new Request);
+        (new LGATownWardController)->store(new Request);
+        (new MDAsMasterDataController)->mdaSetp(new Request);
+        (new ConfigController)->setupForOtherMasterData(new Request);
         (new ConfigController)->setUpPostalCodes(new Request);
     }
 }
