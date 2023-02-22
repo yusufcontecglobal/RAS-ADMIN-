@@ -65,7 +65,7 @@ class LGATownWardController extends Controller
 
 
    $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-   write_log(LogUtils::getLogData($request, $error ? $error : $res, 'Create All Industry Sectors and Sub Sectros'));
+   write_log(LogUtils::getLogData($request, $error ? $error : $res, 'LGATownWardController@store'));
    return response()->json($res);
     }
 
