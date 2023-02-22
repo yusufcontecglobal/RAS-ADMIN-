@@ -20,5 +20,6 @@ class MasterDataSeeder extends Seeder
         (new ConfigController())->setUp(new Request);
         (new LGATownWardController)->store(new Request);
         (new MDAsMasterDataController)->mdaSetp(new Request);
+        (new ConfigController)->setupForOtherMasterData(new Request);
     }
 }
