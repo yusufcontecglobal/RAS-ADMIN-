@@ -100,6 +100,7 @@ class RegisteredUserOtpController extends Controller
                         $response["response"] = "****";
                     }
                     $response["message"]  = 'OTP sent, please check your email';
+                    $response["response"] = ["status" => 'OK'];
                 }
 
                 //SMS status
@@ -116,6 +117,7 @@ class RegisteredUserOtpController extends Controller
                         $response["response"] = "****";
                     }
                     $response["message"]  .= ' OTP sent, please check your phone';
+                    $response["response"] = ["status" => 'OK'];
                 }
             } else {
                 $response["message"] = "Email not found";
