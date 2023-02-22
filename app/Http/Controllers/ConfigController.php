@@ -259,7 +259,7 @@ class ConfigController extends Controller
         }
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'Create All Postalcodes'));
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'ConfigController@setUpPostalCodes'));
 
         return response()->json($res);
     }
