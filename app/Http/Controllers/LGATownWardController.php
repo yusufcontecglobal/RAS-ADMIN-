@@ -56,7 +56,7 @@ class LGATownWardController extends Controller
             
            $status=true;
            $responseData = "Ok";
-           $responseMessage = "Business location data created";
+           $responseMessage = "Town data created";
             
        } catch (Throwable $ex) {
            $responseMessage = 'Error has occured.';

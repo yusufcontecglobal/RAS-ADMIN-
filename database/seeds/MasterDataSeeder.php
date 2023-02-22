@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Http\Controllers\ConfigController;
+use App\Http\Controllers\LGATownWardController;
+use App\Http\Controllers\MDAsMasterDataController;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\Request;
 
@@ -15,9 +17,8 @@ class MasterDataSeeder extends Seeder
      */
     public function run()
     {
-        $config = new ConfigController();
-        $request = new Request();
-        $config->setUp($request);
-        return;
+        (new ConfigController())->setUp(new Request);
+        (new LGATownWardController)->store(new Request);
+        (new MDAsMasterDataController)->mdaSetp(new Request);
     }
 }
