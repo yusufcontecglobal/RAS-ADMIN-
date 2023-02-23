@@ -408,18 +408,23 @@ final class DbUtils
         $responseData=null;
         $request=new Request();
         try {
-            $City = Postalcode::cityNames();
-            $Postalcode = Postalcode::codes();
 
-            for ($i = 0; $i < count($City); $i++) {
+            $rows =  Excel::toArray(new WithholdingTaxPaymentTypesImport ,storage_path('files/postalcodes.xlsx'));
+            foreach($rows[0] as $i => $row){
 
-                $state = State::where('name',Postalcode::STATES[$i])->first();
+                if($row[1] ==null){//skip empty rows in the excel sheet
+                    continue;
+                }
+                $City = $row[0];
+                $Postalcode = $row[1];
+                $stateName = $row[2];
+                $state = State::where('name',$stateName)->first();
                 Postalcode::updateOrCreate([
-                    'city' => $City[$i],
-                    'postalcode' => $Postalcode[$i],
+                    'city' => $City,
+                    'postalcode' => $Postalcode,
                 ],[
-                    'city' => $City[$i],
-                    'postalcode' => $Postalcode[$i],
+                    'city' => $City,
+                    'postalcode' => $Postalcode,
                     'state_id' => $state->id
                 ]);
             }
