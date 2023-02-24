@@ -127,13 +127,14 @@ class MDAServices {
                         'business_id' => $request->business_id,
                         'frequency_id' => $revenueFrequency->id,
                         'computation_type_id' => $revenueComputationType->id,
+                        'item_to_mda_mapping_id' => $itemTypes->id,
                     ];
 
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::ONEOFPAYMENT){
 
                         $existingAssessment = DB::table("m_d_a_assessment_records")->where([
-                            'mda_assessment_type_id'=>$itemTypes->subhead_item_id,
+                            'item_to_mda_mapping_id'=>$itemTypes->id,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
                         ])
@@ -153,7 +154,8 @@ class MDAServices {
                     if($revenueFrequency->mda_frequency == MDAFrequency::YEARLY)
                     {
                         $existingAssessment = DB::table('m_d_a_assessment_records')->where([
-                           "mda_assessment_type_id" =>$itemTypes->subhead_item_id,
+                           "item_to_mda_mapping_id" =>$itemTypes->id,
+                        //    "mda_assessment_type_id" =>$itemTypes->subhead_item_id,
                             'year' => $request->year,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
@@ -174,7 +176,7 @@ class MDAServices {
                     if($revenueFrequency->mda_frequency == MDAFrequency::MONTHLY)
                     {
                         $existingAssessment =  DB::table('m_d_a_assessment_records')->where([
-                           "mda_assessment_type_id" => $assessments['revenue_item_id'],
+                           "mda_assessment_type_id" => $itemTypes->id,
                             'year' => $request->year,
                             'month' => $request->month,
                             'taxpayer_id' => $request->taxpayer_id,

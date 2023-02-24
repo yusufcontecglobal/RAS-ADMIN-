@@ -17,6 +17,14 @@ class ChangeYearColumnDataTypeMDAAssessmentsTable extends Migration
             if(Schema::hasColumn("m_d_a_assessments","year")){
                 $table->string('year')->nullable()->change();
             }
+            
+        });
+
+        Schema::table('m_d_a_assessment_records', function (Blueprint $table) {
+            
+            if(!Schema::hasColumn("m_d_a_assessment_records","item_to_mda_mapping_id")){
+                $table->foreignId('item_to_mda_mapping_id')->nullable();
+            }
         });
     }
 
@@ -27,6 +35,11 @@ class ChangeYearColumnDataTypeMDAAssessmentsTable extends Migration
      */
     public function down()
     {
-        //
+         Schema::table('m_d_a_assessment_records', function (Blueprint $table) {
+            
+            if(Schema::hasColumn("m_d_a_assessment_records","item_to_mda_mapping_id")){
+                $table->dropColumn('item_to_mda_mapping_id');
+            }
+        });
     }
 }
