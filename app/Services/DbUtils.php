@@ -421,7 +421,7 @@ final class DbUtils
                 $state = State::where('name',$stateName)->first();
                 Postalcode::updateOrCreate([
                     'city' => $City,
-                    'postalcode' => $Postalcode,
+                    // 'postalcode' => $Postalcode,
                 ],[
                     'city' => $City,
                     'postalcode' => $Postalcode,

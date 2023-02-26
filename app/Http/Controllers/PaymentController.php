@@ -318,7 +318,7 @@ class PaymentController extends Controller
         $shouldSendEmail = false;
         $validRequest = false;
 
-        $payments = $request->toArray();
+        // $payments = $request->toArray();
 
         // $payload = [
         //     "transaction_status" => $transactionStatus,
