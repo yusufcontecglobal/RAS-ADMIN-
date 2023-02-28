@@ -315,35 +315,75 @@ class PaymentController extends Controller
         $error = null;
         $status = false;
         $responseMessage = '';
-        $shouldSendEmail = false;
         $validRequest = false;
 
-        // $payments = $request->toArray();
+        
+        try{
+            $payments = $request->all()[0];
+            info("Payment Data",$payments);
+            foreach($payments as $paymentData){
+             $request->merge([
+                "transaction_status" => $paymentData['transaction_status'],
+                "Paid"=> 1,
+                "response_message"=> $paymentData['response_message'],
+                "AmountPaid"=> $paymentData['AmountPaid'],
+                "transaction_id"=> $paymentData['transaction_id'],
+                "RequestReference"=> $paymentData['RequestReference'],
+                "PaymentRef"=> $paymentData['PaymentRef'],
+                "TransactionDate"=> $paymentData['TransactionDate'],
+                "PaymentDate"=> $paymentData['PaymentDate'],
+                "MerchantId"=> $paymentData['MerchantId'],
+                "IsReversal"=> $paymentData['IsReversal'],
+                "ItemListPaidFor"=> $paymentData['ItemListPaidFor'],
+                "InvoiceNumber"=> $paymentData['InvoiceNumber'],
+                "Channel"=> $paymentData['Channel'],
+                "PaymentProvider"=> $paymentData['PaymentProvider'],
+                "isCronOperation"=> $paymentData['isCronOperation'],
+             ]);
+                
+                $invoice = Invoice::where('invoice_number', $request->InvoiceNumber)->first();
+            
+                if (!$invoice || is_null($invoice) ) {
+                    $responseMessage = 'Invoice not found';
+                    $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+                    write_log(LogUtils::getLogData($request, $error ? $error : $res, 'PaymentController@handleCbsPaymentNotification'));
+                    http_response_code(Response::HTTP_BAD_REQUEST);
+                    exit();
+                }
+    
+                $this->formatData($request,$invoice);
+            }
+        }catch (Throwable $e) {
+            DB::rollback();
+            $error = LogUtils::errorLog($e);
+            http_response_code(500);
+        }
 
-        // $payload = [
-        //     "transaction_status" => $transactionStatus,
-        //     "Paid" => $paid,
-        //     "response_message" => $transactionMessage,
-        //     "AmountPaid" => $amount,
-        //     "transaction_id" => $transactionId,
-        //     "RequestReference" => $requestId,
-        //     "transaction_reference" => $transactionId,
-        //     "PaymentRef" => $payment->payment_ref,
-        //     "TransactionDate" => $transactionDate,
-        //     "PaymentDate" => $transactionDate,
-        //     "Channel" => is_null($paymentChannel) ? null : $paymentChannel->channel_name,
-        //     "PaymentProvider" => is_null($paymentChannel) ? null : $paymentChannel->channel_name,
-        //     "MerchantId" => $payment->merchant_id,
-        //     "CallbackUrl" => $payment->callback_url,
-        //     "IsReversal" => $payment->is_reversal,
-        //     "BankCode" => $payment->bank_code,
-        //     "BankName" => $payment->bank_name,
-        //     "BankBranch" => $payment->bank_branch,
-        //     "ResponseCode" => $payment->response_code,
-        //     "ItemListPaidFor" => $payment->item_payments,
-        //     "InvoiceNumber"=>$payment->invoice_id,
-        //     "isCronOperation" => true,
-        // ];
+        // reply client (event source) as early as possible
+        if ($validRequest) {
+            http_response_code(Response::HTTP_OK);
+        } else {
+            http_response_code(Response::HTTP_BAD_REQUEST);
+        }
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'PaymentController@handleCbsPaymentNotification'));
+
+        if (!$validRequest) {
+            http_response_code(Response::HTTP_BAD_REQUEST);
+        }
+
+    }
+
+
+    public function handleCbsPaymentNotification2(Request $request)
+    {
+        $responseData = null;
+        $error = null;
+        $status = false;
+        $responseMessage = '';
+        $shouldSendEmail = false;
+        $validRequest = false;
 
         $request->validate([
             'InvoiceNumber' => 'required|string',
@@ -377,7 +417,7 @@ class PaymentController extends Controller
             //-------------------------------------------------------------------------------------------
             if ($request->Paid) {
                 $dueDate = null;
-            // foreach($invoices as $key => $invoice){
+              // foreach($invoices as $key => $invoice){
 
                 $assessment = $invoice->assessment;
                 $reassessment = $invoice->reassessment;
@@ -595,264 +635,191 @@ class PaymentController extends Controller
         }
     }
 
-    public function formatData(Request $request)
+    public function formatData(Request $request,$invoice)
     {
-        $responseData = null;
-        $error = null;
-        $status = false;
-        $responseMessage = '';
-        $shouldSendEmail = false;
-        $validRequest = false;
-
+        
+        $assessmentID ="";//the string assessment DI
        
 
-        $request->validate([
-            'InvoiceNumber' => 'required|string',
-            'PaymentRef' => 'required|string',
-            'AmountPaid' => 'required|numeric',
-            'RequestReference' => 'required|string',
-            'TransactionDate' => 'required|string',
-            'PaymentDate' => 'required|string',
-            'MerchantId' => 'required|string',
-            'Paid' => 'required|boolean',
-            'response_message' => 'nullable|string',
-            'transaction_id' => 'nullable|string',
-            'Channel' => 'nullable|string',
-            "ItemListPaidFor" =>"nullable"
-        ]);
+        //-------------------------------------------------------------------------------------------
+        if ($request->Paid) {
+            $dueDate = null;
 
-        
-        
-        DB::beginTransaction();
-        try {
-            $assessmentID ="";//the string assessment DI
-            $invoice = Invoice::where('invoice_number', $request->InvoiceNumber)->first();
-            if (!$invoice || is_null($invoice) ) {
-                $responseMessage = 'Invoice not found';
-                $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-                write_log(LogUtils::getLogData($request, $error ? $error : $res, 'PaymentController@handleCbsPaymentNotification'));
-                http_response_code(Response::HTTP_BAD_REQUEST);
-                exit();
+            $assessment = $invoice->assessment;
+            $reassessment = $invoice->reassessment;
+            $whtAssessment = $invoice->whtAssessment;
+            $directAssessment = $invoice->directAssessment;
+
+            $stampdutyAssessment = $invoice->stampdutyAssessment;
+            $capitalGainAssessment = $invoice->capitalGainAssessment;
+            $landuseChargeAssessment = $invoice->landuseChargeAssessment;
+            $businessPremiseAssessment = $invoice->businessPremiseAssessment;
+            $mdaAssessment = $invoice->mdaAssessment;
+
+            if ($assessment) {
+                $dueDate = $assessment->due_date;
+                $assessmentID = $assessment->assessment_id;
+            } elseif ($reassessment) {
+                $dueDate = $reassessment->annualReturn ? $reassessment->annualReturn->due_date : null;
+                $assessmentID = null;
+            } elseif ($directAssessment) {
+                $dueDate = $directAssessment->due_date;
+                $assessmentID = $directAssessment->assessment_id;
+            } elseif ($whtAssessment) {
+                $dueDate = $whtAssessment->date_generated;
+                $assessmentID = $whtAssessment->wht_assessment_id;
+            } elseif ($stampdutyAssessment) {
+                $dueDate = $stampdutyAssessment->date_generated;
+                $assessmentID = $stampdutyAssessment->stamp_duty_assessment_id;
+            } elseif ($capitalGainAssessment) {
+                $dueDate = $capitalGainAssessment->date_generated;
+                $assessmentID = $capitalGainAssessment->assessment_id;
+            } elseif ($landuseChargeAssessment) {
+                $dueDate = $landuseChargeAssessment->date_generated;
+                $assessmentID = $landuseChargeAssessment->land_use_charge_assessment_id;
+            } elseif ($businessPremiseAssessment) {
+                $dueDate = $businessPremiseAssessment->date_generated;
+                $assessmentID = $businessPremiseAssessment->business_premise_assessment_id;
+            } elseif ($mdaAssessment) {
+                $dueDate = $mdaAssessment->date_generated;
+                $assessmentID = $mdaAssessment->mda_assessment_id;
             }
 
+            $payment = Payment::where('payment_ref', $request->PaymentRef)->first();
+            // This payment already exists and this is not a reversal
             //-------------------------------------------------------------------------------------------
-            if ($request->Paid) {
-                $dueDate = null;
-            // foreach($invoices as $key => $invoice){
-
-                $assessment = $invoice->assessment;
-                $reassessment = $invoice->reassessment;
-                $whtAssessment = $invoice->whtAssessment;
-                $directAssessment = $invoice->directAssessment;
-
-                $stampdutyAssessment = $invoice->stampdutyAssessment;
-                $capitalGainAssessment = $invoice->capitalGainAssessment;
-                $landuseChargeAssessment = $invoice->landuseChargeAssessment;
-                $businessPremiseAssessment = $invoice->businessPremiseAssessment;
-                $mdaAssessment = $invoice->mdaAssessment;
-
-                if ($assessment) {
-                    $dueDate = $assessment->due_date;
-                    $assessmentID = $assessment->assessment_id;
-                } elseif ($reassessment) {
-                    $dueDate = $reassessment->annualReturn ? $reassessment->annualReturn->due_date : null;
-                    $assessmentID = null;
-                } elseif ($directAssessment) {
-                    $dueDate = $directAssessment->due_date;
-                    $assessmentID = $directAssessment->assessment_id;
-                } elseif ($whtAssessment) {
-                    $dueDate = $whtAssessment->date_generated;
-                    $assessmentID = $whtAssessment->wht_assessment_id;
-                } elseif ($stampdutyAssessment) {
-                    $dueDate = $stampdutyAssessment->date_generated;
-                    $assessmentID = $stampdutyAssessment->stamp_duty_assessment_id;
-                } elseif ($capitalGainAssessment) {
-                    $dueDate = $capitalGainAssessment->date_generated;
-                    $assessmentID = $capitalGainAssessment->assessment_id;
-                } elseif ($landuseChargeAssessment) {
-                    $dueDate = $landuseChargeAssessment->date_generated;
-                    $assessmentID = $landuseChargeAssessment->land_use_charge_assessment_id;
-                } elseif ($businessPremiseAssessment) {
-                    $dueDate = $businessPremiseAssessment->date_generated;
-                    $assessmentID = $businessPremiseAssessment->business_premise_assessment_id;
-                } elseif ($mdaAssessment) {
-                    $dueDate = $mdaAssessment->date_generated;
-                    $assessmentID = $mdaAssessment->mda_assessment_id;
-                }
-                $payment = Payment::where('payment_ref', $request->PaymentRef)->first();
-                // This payment already exists and this is not a reversal
-                //-------------------------------------------------------------------------------------------
-                if ($payment && !$request->IsReversal && !$request->isCronOperation) {
-                    $responseMessage = "Duplicate event.";
-                }
-                // Requests for reversal but no such payment to reverse
-                //-------------------------------------------------------------------------------------------
-                elseif (!$payment && $request->IsReversal) {
-                    $responseMessage = "No such payment prior. Cannot reverse a non-existent payment.";
-                }
-                // Requests for reversal but the payment was previosuly reversed
-                //-------------------------------------------------------------------------------------------
-                elseif ($payment && $request->IsReversal && $payment->is_reversal) {
-                    $responseMessage = "Duplicate event for a payment reversal.";
-                }
-                // Reversal for existing payment but invalid amount
-                //-------------------------------------------------------------------------------------------
-                elseif ($payment && $request->IsReversal && !$payment->is_reversal && $payment->amount_paid != $request->AmountPaid) {
-                    $responseMessage = "Invalid amount for reversal.";
-                }
-                // Reversal for existing payment (that was not previously reversed)
-                //-------------------------------------------------------------------------------------------
-                elseif ($payment && $request->IsReversal && !$payment->is_reversal) {
-
-                    // update invoice
-                    $invoice->amount_paid = $invoice->amount_paid - $request->AmountPaid;
-
-                    if ($invoice->amount_paid > 0 && $invoice->amount_due > $invoice->amount_paid) {
-                        $invoice->payment_status = self::PARTIALLYPAID;
-                        $invoice->paid_at = now();
-
-                        // update wallet with any balance left
-                        InvoiceUtils::updateWallet($invoice);
-                    }elseif ($invoice->amount_paid > 0 && $invoice->amount_due <= $invoice->amount_paid) {
-                        $invoice->payment_status = self::PAIDCOMPLETELY;
-                        $invoice->paid_at = now();
-
-                        // update wallet with any balance left
-                        InvoiceUtils::updateWallet($invoice);
-                    }
-                        else {
-                        $invoice->payment_status = Invoice::NOT_PAID;
-                    }
-                    $invoice->merchant_commission = config('const.merchantCommission') * $invoice->amount_paid;
-                    $invoice->save();
-
-                    // update payment
-                    $payment->amount_paid = $payment->amount_paid - $request->AmountPaid;
-                    $payment->is_reversal =is_null($request->IsReversal)?0:$request->IsReversal;
-                    $payment->save();
-
-                    $this->updatedEloquentInstance($request, $assessment, $directAssessment, $reassessment, $whtAssessment, $stampdutyAssessment, $capitalGainAssessment, $landuseChargeAssessment, $businessPremiseAssessment, $mdaAssessment)->save();
-                    $this->transactionInstance(
-                        $invoice,
-                        $payment,
-                        $request,
-                        $this->revenueStream(
-                            $assessment,
-                            $directAssessment,
-                            $reassessment,
-                            $whtAssessment,
-                            $stampdutyAssessment,
-                            $capitalGainAssessment,
-                            $businessPremiseAssessment,
-                            $landuseChargeAssessment,
-                            $mdaAssessment
-                        ),
-                        $dueDate,
-                        $directAssessment != null
-                    )->save();
-
-                    $responseMessage = 'Payment amount reversed.';
-                    $validRequest = true;
-                }
-                // New payment
-                //-------------------------------------------------------------------------------------------
-                elseif ((!$payment && !$request->IsReversal) || $request->isCronOperation) {
-                    // update invoice
-                    $invoice->amount_paid = $invoice->amount_paid + $request->AmountPaid;
-
-                    if ($invoice->amount_paid > 0 && $invoice->amount_due > $invoice->amount_paid) {
-                        $invoice->payment_status = self::PARTIALLYPAID;
-                        $invoice->paid_at = now();
-
-                        // update wallet with any balance left
-                        InvoiceUtils::updateWallet($invoice);
-                    }elseif ($invoice->amount_paid > 0 && $invoice->amount_due <= $invoice->amount_paid) {
-                        $invoice->payment_status = self::PAIDCOMPLETELY;
-                        $invoice->paid_at = now();
-
-                        // update wallet with any balance left
-                        InvoiceUtils::updateWallet($invoice);
-                    }
-                        else {
-                        $invoice->payment_status = Invoice::NOT_PAID;
-                    }
-
-                    $invoice->merchant_commission = config('const.merchantCommission') * $invoice->amount_paid;
-                    $invoice->save();
-
-                    $payment = $this->paymentInstance($invoice, $request, $directAssessment != null);
-                    $payment->save();
-                    
-                    if(!is_null($assessmentID)){
-                        PaymentController::createPaymentRecords($request,$payment,$assessmentID);
-                    }
-                    $this->updatedEloquentInstance($request, $assessment, $directAssessment, $reassessment, $whtAssessment, $stampdutyAssessment, $capitalGainAssessment, $landuseChargeAssessment, $businessPremiseAssessment, $mdaAssessment)->save();
-                    $this->transactionInstance(
-                        $invoice,
-                        $payment,
-                        $request,
-                        $this->revenueStream(
-                            $assessment,
-                            $directAssessment,
-                            $reassessment,
-                            $whtAssessment,
-                            $stampdutyAssessment,
-                            $capitalGainAssessment,
-                            $businessPremiseAssessment,
-                            $landuseChargeAssessment,
-                            $mdaAssessment
-                        ),
-                        $dueDate,
-                        $directAssessment != null
-                    )->save();
-
-                    $responseMessage = 'New payment created';
-                    $validRequest = true;
-                }
-                // commit DB transaction
-                DB::commit();
-
-                $status = true;
-                $responseData = $payment;
-                
-                // Update the assessments item records
-                $this->updatedEloquentInstanceForAssessmentRecords(
-                    $request, 
-                    $whtAssessment,
-                    $stampdutyAssessment,
-                    $landuseChargeAssessment,
-                    $mdaAssessment
-                );
-                
-            // }//loop ends here for all invoices
-               
-                //check for a successful payment ends here
-            } else {
-                //DO nothing yet
+            if ($payment && !$request->IsReversal && !$request->isCronOperation) {
+                $responseMessage = "Duplicate event.";
             }
+            // Requests for reversal but no such payment to reverse
+            //-------------------------------------------------------------------------------------------
+            elseif (!$payment && $request->IsReversal) {
+                $responseMessage = "No such payment prior. Cannot reverse a non-existent payment.";
+            }
+           
+            elseif ($payment && $request->IsReversal && $payment->is_reversal) {
+                $responseMessage = "Duplicate event for a payment reversal.";
+            }
+           
+            elseif ($payment && $request->IsReversal && !$payment->is_reversal && $payment->amount_paid != $request->AmountPaid) {
+                $responseMessage = "Invalid amount for reversal.";
+            }
+            
+            elseif ($payment && $request->IsReversal && !$payment->is_reversal) {
 
-        } catch (Throwable $e) {
-            DB::rollback();
-            $error = LogUtils::errorLog($e);
-            http_response_code(500);
-        }
+                // update invoice
+                $invoice->amount_paid = $invoice->amount_paid - $request->AmountPaid;
 
-        // reply client (event source) as early as possible
-        if ($validRequest) {
-            http_response_code(Response::HTTP_OK);
-        } else {
-            http_response_code(Response::HTTP_BAD_REQUEST);
-        }
+                if ($invoice->amount_paid > 0 && $invoice->amount_due > $invoice->amount_paid) {
+                    $invoice->payment_status = self::PARTIALLYPAID;
+                    $invoice->paid_at = now();
 
-        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'PaymentController@handleCbsPaymentNotification'));
+                    // update wallet with any balance left
+                    InvoiceUtils::updateWallet($invoice);
+                }elseif ($invoice->amount_paid > 0 && $invoice->amount_due <= $invoice->amount_paid) {
+                    $invoice->payment_status = self::PAIDCOMPLETELY;
+                    $invoice->paid_at = now();
 
-        if ($shouldSendEmail && $status === true) {
-            dispatch(new SendPaymentNotifEmail($invoice, $request->PaymentRef));
-        }
+                    // update wallet with any balance left
+                    InvoiceUtils::updateWallet($invoice);
+                }
+                    else {
+                    $invoice->payment_status = Invoice::NOT_PAID;
+                }
 
-        if (!$validRequest) {
-            http_response_code(Response::HTTP_BAD_REQUEST);
+                $invoice->merchant_commission = config('const.merchantCommission') * $invoice->amount_paid;
+                $invoice->save();
+
+                // update payment
+                $payment->amount_paid = $payment->amount_paid - $request->AmountPaid;
+                $payment->is_reversal =is_null($request->IsReversal)?0:$request->IsReversal;
+                $payment->save();
+
+                $this->updatedEloquentInstance($request, $assessment, $directAssessment, $reassessment, $whtAssessment, $stampdutyAssessment, $capitalGainAssessment, $landuseChargeAssessment, $businessPremiseAssessment, $mdaAssessment)->save();
+                $this->transactionInstance(
+                    $invoice,
+                    $payment,
+                    $request,
+                    $this->revenueStream(
+                        $assessment,
+                        $directAssessment,
+                        $reassessment,
+                        $whtAssessment,
+                        $stampdutyAssessment,
+                        $capitalGainAssessment,
+                        $businessPremiseAssessment,
+                        $landuseChargeAssessment,
+                        $mdaAssessment
+                    ),
+                    $dueDate,
+                    $directAssessment != null
+                )->save();
+                $responseMessage = 'Payment amount reversed.';
+            }
+            // New payment
+            //-------------------------------------------------------------------------------------------
+            elseif ((!$payment && !$request->IsReversal) || $request->isCronOperation) {
+                // update invoice
+                $invoice->amount_paid = $invoice->amount_paid + $request->AmountPaid;
+
+                if ($invoice->amount_paid > 0 && $invoice->amount_due > $invoice->amount_paid) {
+                    $invoice->payment_status = self::PARTIALLYPAID;
+                    $invoice->paid_at = now();
+
+                    // update wallet with any balance left
+                    InvoiceUtils::updateWallet($invoice);
+                }elseif ($invoice->amount_paid > 0 && $invoice->amount_due <= $invoice->amount_paid) {
+                    $invoice->payment_status = self::PAIDCOMPLETELY;
+                    $invoice->paid_at = now();
+
+                    // update wallet with any balance left
+                    InvoiceUtils::updateWallet($invoice);
+                }
+                    else {
+                    $invoice->payment_status = Invoice::NOT_PAID;
+                }
+
+                $invoice->merchant_commission = config('const.merchantCommission') * $invoice->amount_paid;
+                $invoice->save();
+
+                $payment = $this->paymentInstance($invoice, $request, $directAssessment != null);
+                $payment->save();
+                
+                if(!is_null($assessmentID)){
+                    PaymentController::createPaymentRecords($request,$payment,$assessmentID);
+                }
+                $this->updatedEloquentInstance($request, $assessment, $directAssessment, $reassessment, $whtAssessment, $stampdutyAssessment, $capitalGainAssessment, $landuseChargeAssessment, $businessPremiseAssessment, $mdaAssessment)->save();
+                $this->transactionInstance(
+                    $invoice,
+                    $payment,
+                    $request,
+                    $this->revenueStream(
+                        $assessment,
+                        $directAssessment,
+                        $reassessment,
+                        $whtAssessment,
+                        $stampdutyAssessment,
+                        $capitalGainAssessment,
+                        $businessPremiseAssessment,
+                        $landuseChargeAssessment,
+                        $mdaAssessment
+                    ),
+                    $dueDate,
+                    $directAssessment != null
+                )->save();
+
+                $responseMessage = 'New payment created';
+                $validRequest = true;
+            }
+          
+            // Update the assessments item records
+            $this->updatedEloquentInstanceForAssessmentRecords(
+                $request, 
+                $whtAssessment,
+                $stampdutyAssessment,
+                $landuseChargeAssessment,
+                $mdaAssessment
+            );
         }
     }
     
