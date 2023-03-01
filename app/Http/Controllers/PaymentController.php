@@ -351,7 +351,10 @@ class PaymentController extends Controller
                     exit();
                 }
     
-                $this->formatData($request,$invoice);
+               $formattedData= $this->formatData($request,$invoice);
+               $status = $formattedData['status'];
+               $responseData = $formattedData['data'];
+               $responseMessage = $formattedData['message'];
             }
         }catch (Throwable $e) {
             DB::rollback();
@@ -639,9 +642,8 @@ class PaymentController extends Controller
     {
         
         $assessmentID ="";//the string assessment DI
-       
-
-        //-------------------------------------------------------------------------------------------
+        $validRequest=false;
+        $responseData=null;
         if ($request->Paid) {
             $dueDate = null;
 
@@ -811,7 +813,7 @@ class PaymentController extends Controller
                 $responseMessage = 'New payment created';
                 $validRequest = true;
             }
-          
+           
             // Update the assessments item records
             $this->updatedEloquentInstanceForAssessmentRecords(
                 $request, 
@@ -820,7 +822,15 @@ class PaymentController extends Controller
                 $landuseChargeAssessment,
                 $mdaAssessment
             );
+
+            $responseData = $payment;
         }
+
+        return [
+            'message' => $responseMessage,
+            "status"=>$validRequest,
+            "data" => $responseData
+        ];
     }
     
     public function store(Request $request)
@@ -1208,6 +1218,8 @@ class PaymentController extends Controller
              }
             $eloquentInstance = $mdaAssessment;
         }
+
+        info("Eloquent is getting here_______________",[$eloquentInstance]);
 
         return $eloquentInstance;
     }
