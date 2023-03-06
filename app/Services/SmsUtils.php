@@ -39,6 +39,17 @@ class SmsUtils
         $responseData = null;
         $error = null;
 
+        if(config('const.isMobileSmsActive') == 0){
+            $response = [
+                'status' => true,
+                'message' => 'OTP Sent',
+                'data' => "Mobile OTP Bypass",
+                'error' => $error,
+            ];
+
+            return $response;
+        }
+
         // create request object to utilize the validation features
         $request = new Request([
             'mobileNumber' => $mobileNumber,

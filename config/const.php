@@ -6,6 +6,7 @@ return [
 
     'assessment_types' => ['PAYE', 'Direct Assessment'],
 
+    'isMobileSmsActive' => env('MOBILE_SMS_ACTIVATE', 0),
     'testOtp' => env('OTP_TEST', 1234),
     'merchantCommission' => env('MERCHANT_COMMISSION', 0),
 

@@ -259,6 +259,9 @@ class NewInvoiceServce
         return $html;
     }
 
+    /**
+     * Send a single invoice number to CBS
+     */
     public function sendInvoiceDataToCBS(Request $request,$assessmentItems)
     {
         $responseData = null;
@@ -457,7 +460,7 @@ class NewInvoiceServce
             
             if ($invoiceData) {
                 
-                // Only on revenue stream should have a value for every invocie Id
+                // Only one revenue stream should have a value for every invocie Id
                 if ($invoiceData->wht_assessment_id !==0 && $invoiceData->wht_assessment_id !==null) {
                     $revenueStream = WHTAssessment::find($invoiceData->wht_assessment_id);
                     $revenueStreamItem = DB::table('wht_assessment_records')->where([

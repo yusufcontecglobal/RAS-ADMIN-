@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\MasterDataSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -27,6 +28,7 @@ class DatabaseSeeder extends Seeder
             // DirectAssessmentTableSeeder::class,
 
             // InvoiceTableSeeder::class,
+            MasterDataSeeder::class,
         ]);
     }
 }

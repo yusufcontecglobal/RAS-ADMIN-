@@ -11,13 +11,31 @@ class TaxOffice extends Model implements Auditable
     protected $fillable = ['name'];
 
     public static function defaults() {
-        return ['Obi Zonal Office, Obi LGA Secretariat',
-            'Lafia Zonal Office - Revenue office, Kasuwa Tomatoes, Lafia',
-            'Akwanga Zonal Office - Akwanga LGA Secretariat',
-            'Nasarawa Eggon Zonal Office. Akwanga LGA Secretariat',
-            'Keffi Zonal Office, Revenue Office, Keffi',
-            'Nasarawa Zonal Office, Ministry of Works, Nasarawa',
-            'Karu Zonal Office, Mohammed Buhari International Market, Karu'
+        return [ 
+        "Chanchaga"
+        , "kpakungu"
+        ,"Tunga"
+        , "Bosso"
+        , "Kuta"
+        , "Suleja" 
+        , "Bakin-iku"
+        , "Gauraka"
+        , "Kwanba"
+        , "Sabon-Wuse"
+        , "Madalla" 
+        , "Lapai"
+        , "Bida North"
+        , "Bida -South"
+        , "Mokwa"
+        , "New- Bussa"
+        , "Babanna" 
+        , "Kontagora North"
+        , "Kontagora South"
+        , "Rijau"
+        , "Kagara"
+        , "Abuja Private"
+        , "Abuja Public"
+        
         ];
     }
 }
