@@ -131,7 +131,6 @@ class MDAServices {
 
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::ONEOFPAYMENT){
-
                         $existingAssessment = DB::table("m_d_a_assessment_records")->where([
                             'mda_assessment_type_id'=>$itemTypes->subhead_item_id,
                             'taxpayer_id' => $request->taxpayer_id,
