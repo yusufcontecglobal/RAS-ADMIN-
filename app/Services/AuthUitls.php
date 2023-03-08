@@ -27,6 +27,13 @@ final class AuthUitls
 
     public static function isValidOtp($otp, $email)
     {
+        
+        // This Check for android live app deploy on playstore. that require one test account.
+        $testAccount = config('const.test_account_login');
+        if($testAccount==$email){
+            return true;
+        }
+
         $otpRecord = RegisteredUserOtp::where([
             'otp' => $otp,
             'email' => $email,
