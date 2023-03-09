@@ -322,6 +322,10 @@ class PaymentController extends Controller
             $payments = $request->all()[0];
            
             foreach($payments as $paymentData){
+
+            info("nooootiiification DATA ----------------------------");
+            info($paymentData);    
+
              $request->merge([
                  "Paid"=> $paymentData['Paid'],
                  "response_message"=> $paymentData['response_message'],
