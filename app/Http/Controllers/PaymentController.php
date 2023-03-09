@@ -327,7 +327,8 @@ class PaymentController extends Controller
             info($paymentData);    
 
              $request->merge([
-                 "Paid"=> $paymentData['Paid'],
+                 //"Paid"=> $paymentData['Paid'],
+                 "Paid"=> 1,
                  "response_message"=> $paymentData['response_message'],
                  "transaction_status" => $paymentData['transaction_status'],
                 "AmountPaid"=> $paymentData['AmountPaid'],
