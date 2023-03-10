@@ -320,12 +320,17 @@ class PaymentController extends Controller
         
         try{
             $payments = $request->all()[0];
-            info("Payment Data",$payments);
+           
             foreach($payments as $paymentData){
+
+            info("nooootiiification DATA ----------------------------");
+            info($paymentData);    
+
              $request->merge([
-                "transaction_status" => $paymentData['transaction_status'],
-                "Paid"=> 1,
-                "response_message"=> $paymentData['response_message'],
+                 //"Paid"=> $paymentData['Paid'],
+                 "Paid"=> 1,
+                 "response_message"=> $paymentData['response_message'],
+                 "transaction_status" => $paymentData['transaction_status'],
                 "AmountPaid"=> $paymentData['AmountPaid'],
                 "transaction_id"=> $paymentData['transaction_id'],
                 "RequestReference"=> $paymentData['RequestReference'],
