@@ -287,11 +287,11 @@ class PaymentController extends Controller
                 $status = $newInvoiceService['status'];
                 $responseMessage = $newInvoiceService['message'];
                 $responseData = $newInvoiceService['response'];
-                
+               
                 if ($newInvoiceService['status'] == true) {
                     $invoiceNumber = $request->invoice_number;
-                    $requestID = $request->request_id;
-                    // $requestID = $responseData->request_id;
+                    // $requestID = $request->request_id;
+                    $requestID = $responseData->request_id;
                     // $baseWebURL = config("const.nownowcbs_web_url");
                     $redirectURL = $baseWebURL . "get/payment_view?invoice_number=$invoiceNumber&request_id=$requestID";
                     // $responseData['redirection_url'] = $redirectURL;
