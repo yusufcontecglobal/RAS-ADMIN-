@@ -290,8 +290,8 @@ class PaymentController extends Controller
                 
                 if ($newInvoiceService['status'] == true) {
                     $invoiceNumber = $request->invoice_number;
-                    // $requestID = $request->request_id;
-                    $requestID = $responseData->request_id;
+                    $requestID = $request->request_id;
+                    // $requestID = $responseData->request_id;
                     // $baseWebURL = config("const.nownowcbs_web_url");
                     $redirectURL = $baseWebURL . "get/payment_view?invoice_number=$invoiceNumber&request_id=$requestID";
                     // $responseData['redirection_url'] = $redirectURL;
@@ -330,7 +330,8 @@ class PaymentController extends Controller
                 ]);
                 
                $request->merge([
-                 "Paid"=> $paymentData['Paid'],
+                //  "Paid"=> $paymentData['Paid'],
+                 "Paid"=> 1,//Santosh suggested this
                  "response_message"=> $paymentData['response_message'],
                  "transaction_status" => $paymentData['transaction_status'],
                 "AmountPaid"=> $paymentData['AmountPaid'],
