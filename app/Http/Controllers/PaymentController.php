@@ -17,6 +17,7 @@ use App\Models\LandUseChargeAssessmentRecord;
 use App\Models\MDAAssessment;
 use App\Models\MDAAssessmentRecord;
 use App\Models\Payment;
+use App\Models\PaymentLog;
 use App\Models\PaymentRecord;
 use App\Models\Reassessment;
 use App\Models\RevenueStream;
@@ -286,7 +287,7 @@ class PaymentController extends Controller
                 $status = $newInvoiceService['status'];
                 $responseMessage = $newInvoiceService['message'];
                 $responseData = $newInvoiceService['response'];
-                
+               
                 if ($newInvoiceService['status'] == true) {
                     $invoiceNumber = $request->invoice_number;
                     // $requestID = $request->request_id;
@@ -322,13 +323,15 @@ class PaymentController extends Controller
             $payments = $request->all()[0];
            
             foreach($payments as $paymentData){
-
-            info("nooootiiification DATA ----------------------------");
-            info($paymentData);    
-
-             $request->merge([
-                 //"Paid"=> $paymentData['Paid'],
-                 "Paid"=> 1,
+                PaymentLog::create([
+                    "payment_ref" => isset($paymentData['PaymentRef'])?$paymentData['PaymentRef']:null,
+                    "payment_from_cbs_id" => isset($paymentData['id'])?$paymentData['id']:null,
+                    "payment_logs" => json_encode($paymentData)
+                ]);
+                
+               $request->merge([
+                //  "Paid"=> $paymentData['Paid'],
+                 "Paid"=> 1,//Santosh suggested this
                  "response_message"=> $paymentData['response_message'],
                  "transaction_status" => $paymentData['transaction_status'],
                 "AmountPaid"=> $paymentData['AmountPaid'],
