@@ -334,7 +334,9 @@ class NewInvoiceServce
                     "amount" => $amountDue,
                     "invoiceNumber" => $invoiceNumber,
                     "itemPayments" => $itemPayments,
-                    "splitingDetails" =>self::getInvoicesForPaymentSplittingOnTheWeb([$invoiceNumber])
+                    "splitingDetails" =>self::getInvoicesForPaymentSplittingOnTheWeb([$invoiceNumber]),
+                    "channelType"=> $request->channelType,
+                    "channelId"=> $request->channelId,
                 ];
                 
                 $sendingData = Http::withHeaders(['Authorization' => "Bearer $bearerToken"])
