@@ -432,7 +432,7 @@ class MDAServices {
                     'businesses.business_name',
                     'businesses.business_id as asset_id',
                     'invoices.invoice_number',
-                    'invoices.amount_paid',
+                    'invoices.amount_paid as invoice_amount_paid',
                     'm_d_a_assessments.payment_status',
                     "m_d_a_assessments.taxpayer_id",
                     DB::raw('(
