@@ -104,20 +104,20 @@ class MDAServices {
 
             //    Check if there is a taxpayer found
             DB::beginTransaction();
-            
+
             $taxAmount = 0;//Amount to pay as tax
 
             $transactionAmount = 0;//All the transactions sumed up together will make up this
 
             if ($taxpayer) { //if  taxpayer exists which must be, do all the calculation her
-                $mdaAssessmentID = TokenGenerator::makeMDAID(); 
+                $mdaAssessmentID = TokenGenerator::makeMDAID();
                 foreach ($request->assessment_array as $assessments) {
                     $itemTypes = MDAItemMapping::find($assessments['revenue_item_id']);
                    $revenueComputationType = MDAComputation::find($itemTypes->computation_id);
-                   
+
                    $revenueFrequency = MDAFrequency::find($itemTypes->frequency_id);
 
-                    $assessmentRecordsData = [  
+                    $assessmentRecordsData = [
                         'mda_assessment_type_id' => $itemTypes->subhead_item_id,
                         'mda_assessment_id' => $mdaAssessmentID,
                         'revenue_type_id' => $itemTypes->revenue_type_id,
@@ -139,14 +139,14 @@ class MDAServices {
                         ])
                         ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
                         ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
- 
+
                         if($existingAssessment){
 
                             $responseMessage = " $existingAssessment->mda_revenue_subhead_item_name already has assessment generated for it. This should be done once";
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
-                            
+
                         }
                     }
 
@@ -161,14 +161,14 @@ class MDAServices {
                         ])
                         ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
                         ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
- 
+
                         if($existingAssessment){
 
                             $responseMessage = "$existingAssessment->mda_revenue_subhead_item_name already has assessment generated for this year $request->year";
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
-                            
+
                         }
                     }
 
@@ -180,24 +180,24 @@ class MDAServices {
                             'month' => $request->month,
                             'taxpayer_id' => $request->taxpayer_id,
                             'business_id' => $request->business_id,
-                    ])                        
+                    ])
                     ->leftJoin("m_d_a_revenue_subhead_items","m_d_a_revenue_subhead_items.id","m_d_a_assessment_records.mda_assessment_type_id")
                     ->first(['m_d_a_assessment_records.*','m_d_a_revenue_subhead_items.mda_revenue_subhead_item_name']);
- 
+
                         if($existingAssessment){
 
                             $responseMessage = "$existingAssessment->mda_revenue_subhead_item_name for this month ". Carbon::parse($request->month)->format("F");
                             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                             write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#generateAssessment'));
                             return $res;
-                            
+
                         }
                     }
 
-                    if ($revenueComputationType->mda_computation_name == MDATypes::FIXCOMPUTATIONTYPE) { 
+                    if ($revenueComputationType->mda_computation_name == MDATypes::FIXCOMPUTATIONTYPE) {
 
                         $taxAmountDue =  $itemTypes->tax_base_amount;
-                        
+
                         $transactionAmount += $taxAmountDue;
                         $taxAmount += $taxAmountDue;
 
@@ -205,7 +205,7 @@ class MDAServices {
                         $assessmentRecordsData['balance'] =  $taxAmountDue;
                         $assessmentRecordsData['transaction_amount'] = $taxAmountDue;
 
-                    } elseif ($revenueComputationType->mda_computation_name == MDATypes::VARAIBLECOMPUTATIONTYPE) { 
+                    } elseif ($revenueComputationType->mda_computation_name == MDATypes::VARAIBLECOMPUTATIONTYPE) {
                         if(intval($assessments['tax_base_amount']) < 10){
                             // $nairaSymbol= "&#8358;";
                             $amountSent= $assessments['tax_base_amount'];
@@ -225,16 +225,16 @@ class MDAServices {
                         $taxAmount += $taxAmountDue;
                         $transactionAmount += $userInputedTransactionAmount;
                     }
-                
+
                     $assessmentRecords[] = MDAAssessmentRecord::create($assessmentRecordsData);
-                } //loop ends here create the assessment records before the loop ends so that you can create all 
+                } //loop ends here create the assessment records before the loop ends so that you can create all
             }
-            
-            
+
+
             $amountPaid = 0;
 
             $balance = $transactionAmount - $amountPaid;
-            
+
             $data = [
                 'transaction_amount' => $transactionAmount,
                 "created_by_app_id" => $createdByAppID,
@@ -284,13 +284,13 @@ class MDAServices {
         $responseData=null;
         $responseMessage='';
         $error =null;
-        $status=false;   
-        
-        $mdaAssessmetns = null; 
+        $status=false;
+
+        $mdaAssessmetns = null;
         $query =[];
-    
+
         $user = User::find(auth()->id());
-        
+
         if($user->actingForRevenue() && (!$user->hasRole('revenue_super_admin') && !$user->hasRole('executive_chairman'))){
             $query = array_merge($query,[
                 'm_d_a_assessments.tax_office_id' => $user->tax_office_id,
@@ -313,7 +313,7 @@ class MDAServices {
 
             $request->merge(['taxpayer_id' => $individualUser->taxpayer_id,]);
         }
-        
+
         $request->validate([
             'per_page'=>['nullable','integer'],
             'taxpayer_id' => ['nullable','string'],
@@ -323,24 +323,24 @@ class MDAServices {
             'active_status' => ['nullable','string',Rule::in(['active','inactive'])],
             'taxpayer_id' => 'nullable|string'
         ]);
-        
+
         try{
             // set query filters
             foreach ($colEqualsData as $safeTableCol => $userInput) {
-    
+
                 if ($userInput === null) continue;
-    
+
                 $query = array_merge($query, [
                     ['m_d_a_assessments.' . $safeTableCol, '=', $userInput]
                 ]);
             }
 
-            
+
 
             if($request->filled('taxpayer_id')){
                 $query = array_merge($query,['m_d_a_assessments.taxpayer_id' => $request->taxpayer_id]);
             }
-            
+
             $mdaAssessmetns = DB::table("m_d_a_assessments")->where($query)
              ->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
              ->leftJoin('businesses','businesses.id','m_d_a_assessments.business_id')
@@ -364,7 +364,7 @@ class MDAServices {
                 ) AS taxpayer_name')
 
             )->orderBy('created_at','desc');
-            
+
             if($mdaAssessmetns->count() > 0){
                 $status=true;
                 $responseMessage = "Query Ok";
@@ -380,7 +380,7 @@ class MDAServices {
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
         }
-        
+
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController@getMDAsAssessments'));
         return $res;
@@ -391,15 +391,15 @@ class MDAServices {
         $responseData=null;
         $responseMessage='';
         $error =null;
-        $status=false;   
-        $mdaAssessment = null; 
+        $status=false;
+        $mdaAssessment = null;
         $query =[];
         $user = User::find(auth()->id());
         $userRoleQuery =[];
-        
-        
+
+
         try{
-            
+
             $query = array_merge($query,['m_d_a_assessments.id' => $id]);
 
             if(!$user->hasRole('revenue_super_admin')){
@@ -441,7 +441,7 @@ class MDAServices {
                         END
                     ) AS taxpayer_name')
                 )->first();
-                
+
             if($mdaAssessment){
 
                 $assessmentRecords = DB::table("m_d_a_assessment_records")->where(
@@ -449,27 +449,27 @@ class MDAServices {
                 )
 
                 ->leftJoin('m_d_a_revenue_subhead_items','m_d_a_revenue_subhead_items.id','m_d_a_assessment_records.mda_assessment_type_id')
-                
-                
+
+
                 ->leftJoin('m_d_a_revenue_sub_heads','m_d_a_revenue_sub_heads.id','m_d_a_revenue_subhead_items.mda_revenue_subhead_id')
-                
+
                 ->leftJoin('m_d_a_revenue_heads','m_d_a_revenue_heads.id','m_d_a_revenue_sub_heads.mda_revenue_head_id')
-                
+
                 ->leftJoin('m_d_a_assessments','m_d_a_assessments.mda_assessment_id','m_d_a_assessment_records.mda_assessment_id')
-                
+
                 ->leftJoin('businesses','businesses.id','m_d_a_assessments.business_id')
 
                 ->leftJoin('corporates','corporates.taxpayer_id','m_d_a_assessments.taxpayer_id')
-                
+
                 ->leftJoin('individuals','individuals.taxpayer_id','m_d_a_assessments.taxpayer_id')
 
                 ->select(
                 'm_d_a_assessment_records.*',
                 'm_d_a_assessment_records.tax_base_amount as amount_assessed',
-                
+
                 'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_code',
                 'm_d_a_revenue_subhead_items.mda_revenue_subhead_item_name',
-                
+
                 'm_d_a_revenue_sub_heads.mda_revenue_subhead_code',
                 'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_subhead',
                 'm_d_a_revenue_heads.mda_revenue_code',
@@ -481,7 +481,7 @@ class MDAServices {
                     END
                 ) AS taxpayer_name')
                 )->get();
-               
+
                 $corporateTaxPayer =  DB::table('corporates')
                     ->where(['corporates.taxpayer_id'=> $mdaAssessment->taxpayer_id])
                     ->select(
@@ -522,7 +522,7 @@ class MDAServices {
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
         }
-        
+
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController@getMDAsAssessments'));
         return $res;
@@ -564,21 +564,21 @@ class MDAServices {
 
             //Get MDAAssessment
             $assessment = MDAAssessment::find($request->mda_assessment_id);
-    
+
             if(!$assessment){
                 $responseMessage = "No Assessment record exists with this ID";
                 $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
                 write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAAssessmentController#forwardObjection'));
                 return $res;
             }
-    
+
             // get taxpayer.
             $taxpayerCollector = AssessmentUtils::getTaxpayer($assessment->taxpayer_id);
-    
+
             $appeal = MDAAssessmentAppeal::where([
                                         'mda_assessment_id' => $request->mda_assessment_id
                                         ])->first();
-    
+
             if ($assessment->tax_office_id != $user->tax_office_id) { // paid?
                 $responseMessage = 'The taxpayer does not belong to your tax office.';
             } elseif ($assessment && $assessment->payment_status == MDAAssessment::PAID) { // paid?
@@ -590,14 +590,14 @@ class MDAServices {
                 $data['user_id'] = $user->id;
                 $data['created_by_app_id'] = $user->application_id;
                 $data['mda_assessment_id'] = $request->mda_assessment_id;
-    
+
                 $appeal = MDAAssessmentAppeal::updateOrCreate(
                     [
                         'mda_assessment_id' => $request->mda_assessment_id
                     ],
                     $data
                 );
-    
+
                 /**
                  * File URLs saved corresponding to appeals
                  */
@@ -613,7 +613,7 @@ class MDAServices {
                         ]
                     );
                 }
-    
+
                 if ($request->has('file_url')) {
                     $file_urls = $request->file_url;
                     foreach ($file_urls as $file) {
@@ -626,7 +626,7 @@ class MDAServices {
                         );
                     }
                 }
-    
+
                 $assessment->status = 1; // appealed
 
                 if($assessment->save()){
@@ -636,7 +636,7 @@ class MDAServices {
                 }else{
                     $responseMessage = "Could forward objection";
                 }
-    
+
                 $responseData = $appeal;
             }
         }catch(Throwable $e){
@@ -674,13 +674,13 @@ class MDAServices {
 
             $mdaAssessmentAppeal = MDAAssessmentAppeal::find($request->id);
             $mdaAssessment = MDAAssessment::where('id', '=', $mdaAssessmentAppeal->mda_assessment_id)->first();
-            
+
             $invite = InviteAppeal::where('mda_assessment_appeals_id', $request->id)->first();
             if (!$mdaAssessmentAppeal || !$mdaAssessment) {
                 $responseMessage = "No MDA assessment or assessment appeal found";
             } elseif ($user->tax_office_id != $mdaAssessment->tax_office_id) {
                 $responseMessage = 'It seems you selected a corporate that is not under your tax office.';
-            } 
+            }
             // Reassessment not found?
             elseif (!$mdaAssessment) {
                 $responseMessage = 'MDA assessment of interest not found';
@@ -773,7 +773,7 @@ class MDAServices {
             $corporate = Corporate::find($user->corporate_id);
             $request->merge(['taxpayer_id' => $corporate->taxpayer_id]);
         }
-        
+
         if ($user->actingForIndividual()) {
             $individual = Individual::find($user->individual_id);
             $request->merge(['taxpayer_id' => $individual->taxpayer_id]);
@@ -897,9 +897,9 @@ class MDAServices {
                 ->orWhere($corporateQuery)
                 ->select(
                     'm_d_a_assessment_appeals.*',
-                    
+
                     'm_d_a_assessments.payment_status',
-                    
+
                     'users.application_id',
 
                     'corporates.company_name as corporate_collector_name',
@@ -965,14 +965,14 @@ class MDAServices {
                "input_new_tax_amount" => ['required','boolean'],
             ]);
             if(is_bool($request->input_new_tax_amount) && $request->input_new_tax_amount == true){
-                
+
                 $request->validate([
                    'assessment_array'=>['required','array','min:1'],
                    "assessment_array.*.revenue_item_id"=>['required',"integer"],
                    "assessment_array.*.tax_base_amount"=>['required',"numeric",'min:0'],
                    "assessment_array.*.id"=>['required',"integer",'exists:m_d_a_assessment_records,id'],
                 ]);
-   
+
             }
         }
         if ($request->approved == true) {
@@ -991,9 +991,9 @@ class MDAServices {
                 return response()->json($res);
             }
             $mdaAssessment = MDAAssessment::where(['id' => $mdaAssessmentAppeal->mda_assessment_id])->first();
-            
+
             $inviteAppeal = InviteAppeal::where(['mda_assessment_appeals_id' => $mdaAssessmentAppeal->id])->first();
-            
+
             $stampdutyTaxCollector = AssessmentUtils::getTaxpayer($mdaAssessmentAppeal->taxpayer_id);
 
             if(!$inviteAppeal){
@@ -1008,7 +1008,7 @@ class MDAServices {
             if ($inviteAppeal && $currentDate < $inviteAppeal->invite_date) {
                 $responseMessage = "This objection invite date must get to $date date before  approval can be done ";
             }
-            
+
             elseif ($user->tax_office_id != $stampdutyTaxCollector->tax_office_id) {
                 $responseMessage = 'It seems you selected a corporated that is not under your tax office.';
             }
@@ -1017,7 +1017,7 @@ class MDAServices {
                 $responseMessage = 'Reassessment of interest not found for this corporate.';
             } elseif ($mdaAssessment->payment_status == MDAAssessment::PAID) {
                 $responseMessage = "This assessment has been paid for";
-            } 
+            }
             // if Objection approved, no further action
             elseif ($mdaAssessmentAppeal->status == MDAAssessmentAppeal::APPROVED) {
                 $responseMessage = 'This Objection is already approved.';
@@ -1034,9 +1034,9 @@ class MDAServices {
                 } else {
                     $mdaAssessmentAppeal->status = MDAAssessmentAppeal::APPROVED;
                     if ($request->input_new_tax_amount == true) {
-                        
+
                       $update = $this->updateAssessmentIfObjectionApprovalRequiresNewInput($request);
-                      
+
                       if($update['success']==false){
                         $responseMessage = $update['error'];
                         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
@@ -1120,14 +1120,14 @@ class MDAServices {
 
     public function updateAssessmentIfObjectionApprovalRequiresNewInput(Request $request)
     {
-        
+
         $taxAmount=0;
         $transactionAmount=0;
         $hasError = false;
         $responseMessage="";
         $assessmentRecordsData=[];
         $assessmentObjection = MDAAssessmentAppeal::find($request->id);
-        
+
         $assessment = MDAAssessment::find($assessmentObjection->mda_assessment_id);
 
         foreach ($request->assessment_array as $assessments) {
@@ -1137,20 +1137,20 @@ class MDAServices {
 
             $revenueComputationType = MDAComputation::find($itemTypes->computation_id);
 
-            if ($revenueComputationType->mda_computation_name == MDATypes::FIXCOMPUTATIONTYPE) { 
+            if ($revenueComputationType->mda_computation_name == MDATypes::FIXCOMPUTATIONTYPE) {
 
                 $taxAmountDue =  $itemTypes->tax_base_amount;
-                
+
                 $transactionAmount += $taxAmountDue;
                 $taxAmount += $taxAmountDue;
 
                 $assessmentRecordsData['tax_base_amount'] =  $taxAmountDue;
                 $assessmentRecordsData['transaction_amount'] = $taxAmountDue;
 
-            } elseif ($revenueComputationType->mda_computation_name == MDATypes::VARAIBLECOMPUTATIONTYPE) { 
+            } elseif ($revenueComputationType->mda_computation_name == MDATypes::VARAIBLECOMPUTATIONTYPE) {
                 $userInputedTransactionAmount = $assessments['tax_base_amount'];//user inputed value
                 if (intval($userInputedTransactionAmount) < 10) {
-    
+
                     $responseMessage = "tax base amount must be equal or greater than  ₦10 but you supplied ₦$userInputedTransactionAmount.";
                     $hasError = true;
                 }
@@ -1166,17 +1166,17 @@ class MDAServices {
         }
 
         $amountPaid = $assessment->amount_paid;
-        
+
         $balance = $transactionAmount - $amountPaid;
-        
+
         $data = [
             'transaction_amount' => $transactionAmount,
-            
+
             'amount_to_pay_as_tax' => $taxAmount,//this will be used for creating assessment update
-        
+
             'balance' => $balance,
         ];
-        
+
         $assessment->update($data);
         if($hasError){
             return ['error'=>$responseMessage,'success'=>false, 'amount_to_pay_as_tax'=>0];
@@ -1231,7 +1231,7 @@ class MDAServices {
                     'm_d_a_assessments.amount_to_pay_as_tax'
                 )
                 ->first();
-            
+
             $fileUploadAppeals = null;
             $inviteAppeal = [];
             $appealComments = [];
@@ -1298,7 +1298,7 @@ class MDAServices {
 
     /**
      * Get all the assessments records for the assessment whose objection is to be approved
-     * 
+     *
      */
 
      public function getAssessmentRecordsForObjectionApproval(Request $request)
@@ -1346,7 +1346,54 @@ class MDAServices {
 
         return response()->json($res);
     }
-     
+
+
+    /**
+     * MDA Reports starts here
+     */
+    public function reportIndex(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='Success';
+        $error =null;
+        $status=true;
+        $options = [
+            ['id'=>0, 'label'=>'Report by MDA', 'url'=>''],
+            ['id'=>1, 'label'=>'Assessment Collection & Distribution', 'url'=>''],
+            ['id'=>2, 'label'=>'Report by MDA Assessment', 'url'=>''],
+        ];
+        $responseData = $options;
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@index'));
+        return $res;
+    }
+
+    /**
+     * Generate reports by MDA
+     */
+    public function reportByMDA(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;
+
+        if (!$request->date_from)
+            $request->date_from = Carbon::now()->startOfMonth();
+        if (!$request->date_to)
+            $request->date_to = Carbon::now();
+        $mda_list = MDATypes::select('id','mda_ref_no','mda_name')->where(['status'=>'active'])->get();
+        $responseData = [];
+        $responseData['mda_list'] = collect($mda_list)->toArray();
+        if (!$request->mda_id)
+            $request->mda_id = count($responseData['mda_list'])?$responseData['mda_list'][0]['id']:null;
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@reportByMDA'));
+        return $res;
+    }
+
 }
 
 

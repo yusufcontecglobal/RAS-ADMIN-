@@ -166,10 +166,18 @@ Route::group([
     });
 
     // START:revenue_super_admin
-
-
     Route::post('sector', 'BusinessLocationController@storeBusinessLocation');
     // END:revenue_super_admin
+
+    // START: MDA Reports
+    Route::group(['middleware' => ['role:revenue_manager.revenue_super_admin.executive_director.executive_chairman']], function () {
+        Route::prefix('mda-report')->group(function () {
+            Route::post('/', 'MDAReportsController@index');
+            Route::post('/by-mda', 'MDAReportsController@reportByMDA');
+        });
+    });
+    // END: MDA Reports
+
 
     // START:revenue_manager
     Route::group(['middleware' => ['role:revenue_manager']], function () {
