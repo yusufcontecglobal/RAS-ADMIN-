@@ -63,10 +63,17 @@ class MDAsMasterDataController extends Controller
         }
         return $created;
     }
+
     public function mdaItemsMapping():bool
     {
         $MDAs =null;
         $created =false;
+        $totalItems = DB::table("m_d_a_item_mappings")->count();
+
+        if($totalItems > 0){//since these are master data that will always come from the product developers, let empty this table to create fresh records
+            DB::table("m_d_a_item_mappings")->truncate();
+        }
+
         $rows = Excel::toArray(new MDAsImports ,storage_path('files/mda_item_mapping.xlsx'));
 
         foreach($rows[0] as $row){
