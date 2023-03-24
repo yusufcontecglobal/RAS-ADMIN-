@@ -47,15 +47,15 @@ class MDAServices {
         $taxpayerName='';
         if ($user->actingForCorporate()) {
             $request->merge(['taxpayer_type' => MDATypes::CORPORATETAXPAYER]);
-            $request->merge(['taxpayer_id' => $user->corporate_id]);
+            $taxpayer = Corporate::find($user->corporate_id);
+            $request->merge(['taxpayer_id' => $taxpayer->taxpayer_id]);
             $generatedFrom = MDATypes::SELFPORTAL;
-            $taxpayer = Corporate::find($request->taxpayer_id);
             $taxpayerName = $taxpayer->company_name;
         } elseif ($user->actingForIndividual()) {
+            $taxpayer = Individual::find($user->individual_id);
             $request->merge(['taxpayer_type'=>MDATypes::INDIVIDUALTAXPAYER]);
-            $request->merge(['taxpayer_id' => $user->individual_id]);
+            $request->merge(['taxpayer_id' =>  $taxpayer->taxpayer_id]);
             $generatedFrom = MDATypes::SELFPORTAL;
-            $taxpayer = Individual::find($request->taxpayer_id);
             $taxpayerName = $taxpayer->surname . " " . $taxpayer->first_name;
         } elseif($user->actingForRevenue()) {
             $request->validate(
