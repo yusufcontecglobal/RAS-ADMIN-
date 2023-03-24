@@ -132,7 +132,6 @@ class MDAServices {
 
 
                     if($revenueFrequency->mda_frequency == MDAFrequency::ONEOFPAYMENT){
-
                         $existingAssessment = DB::table("m_d_a_assessment_records")->where([
                             'item_to_mda_mapping_id'=>$itemTypes->id,
                             'taxpayer_id' => $request->taxpayer_id,
@@ -432,7 +431,7 @@ class MDAServices {
                     'businesses.business_name',
                     'businesses.business_id as asset_id',
                     'invoices.invoice_number',
-                    'invoices.amount_paid',
+                    'invoices.amount_paid as invoice_amount_paid',
                     'm_d_a_assessments.payment_status',
                     "m_d_a_assessments.taxpayer_id",
                     DB::raw('(

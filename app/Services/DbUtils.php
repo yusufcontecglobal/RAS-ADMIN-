@@ -828,7 +828,8 @@ final class DbUtils
     {
         $types =[
              'IGR',
-             'Revolving'
+             'Revolving',
+             "Traffic Management"
         ];
         try {
 
