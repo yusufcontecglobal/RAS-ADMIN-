@@ -107,7 +107,6 @@ class UserController extends Controller
             // get data
 
             $users = User::where($dateQuery)->where($query);
-
             if ($request->per_page) {
                 $users = $users->latest()->paginate((int)$request->per_page);
                 $responseData = $users;

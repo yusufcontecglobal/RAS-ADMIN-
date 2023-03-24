@@ -9,9 +9,9 @@
 <body>
     <form mehtod="post" action="/test_payment">
         @csrf
-        <input type="text" name="amount">
-        <input type="text" name="email">
-        <input type="text" name="age">
+        <input type="text" name="amount" placeholder="Amount">
+        <input type="text" name="email" placeholder="email">
+        <input type="text" name="age" placeholder="Age">
         <button>Pay</button>
     </form>
 </body>

@@ -283,11 +283,11 @@ class PaymentController extends Controller
 
             if ($proceed) {
                 $newInvoiceService = (new NewInvoiceServce)->sendInvoiceDataToCBS($request,$assessmentItemsData);
-               
+
                 $status = $newInvoiceService['status'];
                 $responseMessage = $newInvoiceService['message'];
                 $responseData = $newInvoiceService['response'];
-               
+
                 if ($newInvoiceService['status'] == true) {
                     $invoiceNumber = $request->invoice_number;
                     // $requestID = $request->request_id;
@@ -318,17 +318,17 @@ class PaymentController extends Controller
         $responseMessage = '';
         $validRequest = false;
 
-        
+
         try{
             $payments = $request->all()[0];
-           
+
             foreach($payments as $paymentData){
                 PaymentLog::create([
                     "payment_ref" => isset($paymentData['PaymentRef'])?$paymentData['PaymentRef']:null,
                     "payment_from_cbs_id" => isset($paymentData['id'])?$paymentData['id']:null,
                     "payment_logs" => json_encode($paymentData)
                 ]);
-                
+
                $request->merge([
                 //  "Paid"=> $paymentData['Paid'],
                  "Paid"=> 1,//Santosh suggested this
@@ -348,9 +348,9 @@ class PaymentController extends Controller
                 "PaymentProvider"=> $paymentData['PaymentProvider'],
                 "isCronOperation"=> $paymentData['isCronOperation'],
              ]);
-                
+
                 $invoice = Invoice::where('invoice_number', $request->InvoiceNumber)->first();
-            
+
                 if (!$invoice || is_null($invoice) ) {
                     $responseMessage = 'Invoice not found';
                     $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
@@ -358,7 +358,7 @@ class PaymentController extends Controller
                     http_response_code(Response::HTTP_BAD_REQUEST);
                     exit();
                 }
-    
+
                $formattedData= $this->formatData($request,$invoice);
                $status = $formattedData['status'];
                $responseData = $formattedData['data'];
@@ -411,8 +411,8 @@ class PaymentController extends Controller
             "ItemListPaidFor" =>"nullable"
         ]);
 
-        
-        
+
+
         DB::beginTransaction();
         try {
             $assessmentID ="";//the string assessment DI
@@ -572,7 +572,7 @@ class PaymentController extends Controller
 
                     $payment = $this->paymentInstance($invoice, $request, $directAssessment != null);
                     $payment->save();
-                    
+
                     if(!is_null($assessmentID)){
                         PaymentController::createPaymentRecords($request,$payment,$assessmentID);
                     }
@@ -604,18 +604,18 @@ class PaymentController extends Controller
 
                 $status = true;
                 $responseData = $payment;
-                
+
                 // Update the assessments item records
                 $this->updatedEloquentInstanceForAssessmentRecords(
-                    $request, 
+                    $request,
                     $whtAssessment,
                     $stampdutyAssessment,
                     $landuseChargeAssessment,
                     $mdaAssessment
                 );
-                
+
             // }//loop ends here for all invoices
-               
+
                 //check for a successful payment ends here
             } else {
                 //DO nothing yet
@@ -648,7 +648,7 @@ class PaymentController extends Controller
 
     public function formatData(Request $request,$invoice)
     {
-        
+
         $assessmentID ="";//the string assessment DI
         $validRequest=false;
         $responseData=null;
@@ -706,15 +706,15 @@ class PaymentController extends Controller
             elseif (!$payment && $request->IsReversal) {
                 $responseMessage = "No such payment prior. Cannot reverse a non-existent payment.";
             }
-           
+
             elseif ($payment && $request->IsReversal && $payment->is_reversal) {
                 $responseMessage = "Duplicate event for a payment reversal.";
             }
-           
+
             elseif ($payment && $request->IsReversal && !$payment->is_reversal && $payment->amount_paid != $request->AmountPaid) {
                 $responseMessage = "Invalid amount for reversal.";
             }
-            
+
             elseif ($payment && $request->IsReversal && !$payment->is_reversal) {
 
                 // update invoice
@@ -794,7 +794,7 @@ class PaymentController extends Controller
 
                 $payment = $this->paymentInstance($invoice, $request, $directAssessment != null);
                 $payment->save();
-                
+
                 if(!is_null($assessmentID)){
                     PaymentController::createPaymentRecords($request,$payment,$assessmentID);
                 }
@@ -821,10 +821,10 @@ class PaymentController extends Controller
                 $responseMessage = 'New payment created';
                 $validRequest = true;
             }
-           
+
             // Update the assessments item records
             $this->updatedEloquentInstanceForAssessmentRecords(
-                $request, 
+                $request,
                 $whtAssessment,
                 $stampdutyAssessment,
                 $landuseChargeAssessment,
@@ -840,7 +840,7 @@ class PaymentController extends Controller
             "data" => $responseData
         ];
     }
-    
+
     public function store(Request $request)
     {
         $responseData = null;
@@ -1205,7 +1205,7 @@ class PaymentController extends Controller
              }
             $eloquentInstance = $businessPremiseAssessment;
         } elseif ($landuseChargeAssessment) {
-            
+
             if($landuseChargeAssessment->amount_paid > 0 &&
             $landuseChargeAssessment->amount_to_pay_as_tax > $landuseChargeAssessment->amount_paid){
                  $landuseChargeAssessment->payment_status = self::PARTIALLYPAID;
@@ -2608,7 +2608,7 @@ class PaymentController extends Controller
                     }else if($amountPaid >= $amountDue){
                         $assessmentItem->item_payment_status = 3;//fully paid
                     }
-                    
+
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
@@ -2642,11 +2642,11 @@ class PaymentController extends Controller
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
-            } 
+            }
         } else {
-        
+
             $items = json_decode($paymentItems,true);//this is an array of objects
-            if($whtAssessment) 
+            if($whtAssessment)
             {
                 foreach($items as $item){
                     $assessmentItem = WhtAssessmentRecord::find($item['item_id']);
@@ -2662,7 +2662,7 @@ class PaymentController extends Controller
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
-            } elseif ($stampdutyAssessment) 
+            } elseif ($stampdutyAssessment)
             {
                 foreach($items as $item){
                     $assessmentItem = StampDutyAssessmentRecord::find($item['item_id']);
@@ -2677,11 +2677,11 @@ class PaymentController extends Controller
                     }else if($amountPaid >= $amountDue){
                         $assessmentItem->item_payment_status = 3;//fully paid
                     }
-                    
+
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
-            } elseif ($landuseChargeAssessment) 
+            } elseif ($landuseChargeAssessment)
             {
                 foreach($items as $item){
                     $assessmentItem = LandUseChargeAssessmentRecord::find($item['item_id']);
@@ -2698,9 +2698,9 @@ class PaymentController extends Controller
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
-            } elseif ($mdaAssessment) 
+            } elseif ($mdaAssessment)
             {
-                
+
                 foreach($items as $item){
                     $assessmentItem = MDAAssessmentRecord::find($item['item_id']);
                     $amountPaid = $assessmentItem->amount_paid;
@@ -2716,7 +2716,7 @@ class PaymentController extends Controller
                     $assessmentItem->balance = $balance > 0? $balance : 0;
                     $assessmentItem->save();
                 }
-            } 
+            }
         }
         return $assessmentItem;
     }

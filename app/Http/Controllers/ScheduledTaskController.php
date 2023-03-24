@@ -27,11 +27,11 @@ class ScheduledTaskController extends Controller
         $user = User::find(auth()->id());
 
         $colEquals = $request->validate([
-           
+
         ]);
 
         $colLike = $request->validate([
-           
+
         ]);
 
         try {
@@ -41,7 +41,7 @@ class ScheduledTaskController extends Controller
             foreach($colEquals as $safeTableCol => $userInput) {
 
                 if($userInput === null) continue;
-                
+
                 $query = array_merge($query, [
                     [$safeTableCol, '=', $userInput],
                 ]);
@@ -50,7 +50,7 @@ class ScheduledTaskController extends Controller
             foreach ($colLike as $safeTableCol => $userInput) {
 
                 if($userInput === null) continue;
-                
+
                 $query = array_merge($query, [
                     [$safeTableCol, 'LIKE', '%' . $userInput . '%'],
                 ]);
@@ -66,7 +66,7 @@ class ScheduledTaskController extends Controller
                 $responseData = [];
                 $responseData['data'] = $tasks;
             }
-                
+
             if ($tasks && $tasks->count() > 0) {
                 $responseMessage = 'Query ok';
             } else {
@@ -74,7 +74,7 @@ class ScheduledTaskController extends Controller
             }
 
             $status = true;
-            
+
         } catch (Throwable $e) {
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);
@@ -87,9 +87,9 @@ class ScheduledTaskController extends Controller
     }
 
     /**
-     * 
+     *
      * get the resource matching the id in the request
-     * 
+     *
      * */
     public function show(Request $request, $id)
     {
@@ -134,7 +134,7 @@ class ScheduledTaskController extends Controller
             "signatures"    => "required|array",
             "signatures.*"  => "required|string|distinct|exists:scheduled_tasks,signature",
         ]);
-    
+
         try {
 
             $tasks = ScheduledTask::whereIn('signature', $request->signatures)->latest();
@@ -147,7 +147,7 @@ class ScheduledTaskController extends Controller
                 $responseData = [];
                 $responseData['data'] = $tasks;
             }
-            
+
 
             if ($tasks && $tasks->count() > 0) {
                 $responseData = [];
@@ -161,7 +161,7 @@ class ScheduledTaskController extends Controller
             } else {
                 $responseMessage = 'No tasks record found for this query.';
             }
-        
+
         } catch (Throwable $e) {
             $responseMessage = 'Error has occured.';
             $error = LogUtils::errorLog($e);

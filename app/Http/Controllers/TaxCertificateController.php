@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Throwable;
 
 class TaxCertificateController extends Controller
-{   
+{
     /**
      * Get a collection of certificates
      */
@@ -28,12 +28,12 @@ class TaxCertificateController extends Controller
 
         // for filtering the queries
         $colEqualsData = $request->validate([
-            
+
         ]);
 
         // for filtering the queries
         $colLikeData = $request->validate([
-            
+
         ]);
 
         $query = [];
@@ -91,7 +91,7 @@ class TaxCertificateController extends Controller
 
         // check that the taxpayer type exists
         $taxpayerType = TaxpayerType::find($request->taxpayer_type_id);
-        
+
         if(!$taxpayerType) {
             $responseMessage = 'A valid taxpayer type is required.';
             $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
@@ -111,7 +111,7 @@ class TaxCertificateController extends Controller
     }
 
     /**
-     * 
+     *
      * get the resource matching the id in the request
      */
     public function show(Request $request, $id)
@@ -139,7 +139,7 @@ class TaxCertificateController extends Controller
             if(!$corporate && !$individual) {
                 $responseMessage = 'Malformed request.';
             } elseif (!$user->actingForRevenue() && (
-                ($individual && $user->individual_id != $individual->id) || 
+                ($individual && $user->individual_id != $individual->id) ||
                 ($corporate && $user->corporate_id != $corporate->id)
             )) {
                 $responseMessage = 'You can only have access to your data.';

@@ -40,13 +40,13 @@ class TaxCertificateUtils {
         $address = null;
 
         $user = User::find(auth()->id());
-        
+
         if($taxpayerType->name == 'Corporate') {
             $taxpayer = Corporate::where('taxpayer_id', $request->taxpayer_id)->first();
             $taxpayerName = $taxpayer->company_name;
             $address = $taxpayer->contact_address;
         } else {
-            
+
         }
 
         try {
@@ -103,7 +103,7 @@ class TaxCertificateUtils {
             }
 
             $certificate = new TaxCertificate($validatedData);
-            
+
             $certificate->tcc_number = TokenGenerator::taxCertificateId();
             $certificate->taxpayer_name = $taxpayerName;
             $certificate->tax_office_name = $taxpayer->taxOffice->name;
@@ -132,7 +132,7 @@ class TaxCertificateUtils {
     }
 
     public static function totalAnnualTaxDue(TaxpayerType $taxpayerType, $taxpayer, $taxYear) {
-        $taxDate = Carbon::createFromFormat('Y', $taxYear);  
+        $taxDate = Carbon::createFromFormat('Y', $taxYear);
 
         $dateMin = Carbon::parse($taxDate)->startOfYear();
         $dateMax = Carbon::parse($taxDate)->endOfYear();
