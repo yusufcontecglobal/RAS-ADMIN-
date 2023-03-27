@@ -39,4 +39,9 @@ class MDAReportsController extends Controller
         return $this->service->reportByMDA($request);
     }
 
+    public function showSingleMda(Request $request, $id)
+    {
+        return $this->service->showSingleMda($request, $id);
+    }
+
 }

@@ -1451,6 +1451,7 @@ class MDAServices {
                 ->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
                     'm_d_a_assessments.id as mda_id',
+                    'm_d_a_assessments.mda_assessment_id',
                     'm_d_a_types.mda_ref_no',
                     'm_d_a_types.mda_name',
                     DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
@@ -1494,10 +1495,73 @@ class MDAServices {
         $error = null;
         $status = false;
         $responseMessage = '';
+        $user = User::find(auth()->id());
+        $userRoleQuery =[];
+        $request->validate([
+            'per_page'=>['nullable','integer'],
+        ]);
 
         $query = [
-            'id' => $id,
+            'mda_id' => $id,
         ];
+
+        try {
+            $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
+            $mda_records = DB::table('m_d_a_assessment_records')
+                ->whereIn('mda_assessment_id',$mda_assessment_ids)
+                ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
+                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
+                ->select(
+                    'm_d_a_assessment_records.id',
+                    'm_d_a_assessment_records.tax_base_amount as amount_assessed',
+                    'm_d_a_assessment_records.transaction_amount as amount_paid',
+                    'm_d_a_assessment_records.taxpayer_id',
+                    'businesses.business_name',
+                    DB::raw('(
+                    CASE
+                    WHEN individuals.first_name is null THEN corporates.company_name
+                    WHEN corporates.company_name is null THEN CONCAT(individuals.title," ",individuals.first_name," ",individuals.surname)
+                    END
+                ) AS taxpayer_name'),
+                    DB::raw('(
+                    CASE
+                    WHEN trans1.corporate_id is null THEN trans2.description
+                    WHEN trans2.individual_id is null THEN trans1.description
+                    END
+                ) AS transaction_description'),
+                    DB::raw('(
+                    CASE
+                    WHEN trans1.corporate_id is null THEN trans2.transaction_ref
+                    WHEN trans2.individual_id is null THEN trans1.transaction_ref
+                    END
+                ) AS transaction_id')
+                )
+                ->orderBy('m_d_a_assessment_records.created_at', 'desc');
+
+            if ($mda_records->count() > 0){
+                $status = true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+
+            if($request->per_page){
+                $responseData = $mda_records->paginate((int) $request->per_page);
+            }else{
+                $responseData = $mda_records->paginate(10);
+            }
+
+        }catch (Throwable $exception){
+            $responseMessage = 'Error has occurred.';
+            $error = LogUtils::errorLog($exception);
+        }
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMda'));
+        return $res;
     }
 
 }
