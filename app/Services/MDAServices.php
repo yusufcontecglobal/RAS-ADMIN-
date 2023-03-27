@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\MDAReportsController;
 use App\Http\Requests\MDAAssessmentRequest;
 use App\Models\Corporate;
 use App\Models\FileUploadAppeal;
@@ -1379,15 +1380,66 @@ class MDAServices {
         $error =null;
         $status=false;
 
-        if (!$request->date_from)
-            $request->date_from = Carbon::now()->startOfMonth();
         if (!$request->date_to)
             $request->date_to = Carbon::now();
+//        if ($request->date_to < $request->date_from){
+//            $request->date_to = Carbon::now()->endOfYear();
+//            $request->date_from = Carbon::now()->startOfYear();
+//        }
+
         $mda_list = MDATypes::select('id','mda_ref_no','mda_name')->where(['status'=>'active'])->get();
         $responseData = [];
-        $responseData['mda_list'] = collect($mda_list)->toArray();
-        if (!$request->mda_id)
-            $request->mda_id = count($responseData['mda_list'])?$responseData['mda_list'][0]['id']:null;
+
+        $request->validate([
+            'per_page'=>['nullable','integer'],
+            'payment_status'=>['nullable','integer',Rule::in([0,1,2])],
+            'date_from'=>['nullable','date'],
+            'date_to'=>['nullable','date','after:date_from'],
+        ]);
+
+//        $user = User::find(auth()->id());
+        try {
+            $mdas = DB::table("m_d_a_assessments")
+                ->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
+                ->select(
+                    'm_d_a_assessments.id as mda_id',
+                    'm_d_a_types.mda_ref_no',
+                    'm_d_a_types.mda_name',
+                    DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
+                    DB::raw('SUM(m_d_a_assessments.balance) AS total_balance'),
+                    DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
+
+                )
+                ->groupBy('mda_id');
+            if ($request->mda_id)
+                $mdas->where('mda_id',$request->mda_id);
+
+            if ($request->date_from)
+                $mdas->whereBetween('m_d_a_assessments.created_at',[$request->date_from,$request->date_to]);
+
+            if ($request->payment_status)
+                $mdas->where('m_d_a_assessments.payment_status',$request->payment_status);
+
+            if ($mdas->count() > 0){
+                $status = true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+
+            if($request->per_page){
+                $responseData['data'] = $mdas->paginate((int) $request->per_page);
+            }else{
+                $responseData['data'] = $mdas->paginate(10);
+            }
+            $responseData['mda_list'] = $mda_list;
+            $responseData['payment_status'] = MDAReportsController::PAYMENT_STATUS;
+            $responseData['filters'] = [$request->all()];
+
+        }catch (Throwable $exception){
+            $responseMessage = 'Error has occurred.';
+            $error = LogUtils::errorLog($exception);
+        }
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@reportByMDA'));

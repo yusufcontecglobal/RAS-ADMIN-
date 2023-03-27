@@ -13,6 +13,12 @@ class MDAReportsController extends Controller
         $this->service = $service;
     }
 
+    public const PAYMENT_STATUS = [
+      0 => ['value'=>0,'label'=>'Not Paid'],
+      1 => ['value'=>1,'label'=>'Paid Fully'],
+      2 => ['value'=>2,'label'=>'Partially Paid'],
+    ];
+
     public function index(Request $request)
     {
         return $this->service->reportIndex($request);
