@@ -1499,13 +1499,18 @@ class MDAServices {
         $userRoleQuery =[];
         $request->validate([
             'per_page'=>['nullable','integer'],
+            'taxpayer_id'=>['nullable','string']
         ]);
 
         $query = [
             'mda_id' => $id,
         ];
 
+        $taxpayerIdSearch = $request->taxpayer_id;
+        $taxpayerNameSearch = $request->taxpayer_name;
+
         try {
+
             $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
             $mda_records = DB::table('m_d_a_assessment_records')
                 ->whereIn('mda_assessment_id',$mda_assessment_ids)
@@ -1540,6 +1545,28 @@ class MDAServices {
                 ) AS transaction_id')
                 )
                 ->orderBy('m_d_a_assessment_records.created_at', 'desc');
+
+            if ($request->taxpayer_id){
+                $mda_records->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
+            }
+
+            if ($request->taxpayer_name) {
+//                $mda_records->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                    ->orWhere(function ($q) use ($taxpayerNameSearch) {
+//                        $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                        // use binding for raw queries
+//                        $q->orWhereRaw("? LIKE CONCAT(individuals.first_name, '%') OR ? LIKE CONCAT(individuals.surname, '%')")
+//                            ->setBindings([
+//                                $taxpayerNameSearch,
+//                                $taxpayerNameSearch
+//                            ]);
+//                        $q->orWhereRaw("? LIKE CONCAT(corporates.company_name, '%')")
+//                            ->setBindings([
+//                                $taxpayerNameSearch,
+//                                $taxpayerNameSearch
+//                            ]);
+//                    });
+            }
 
             if ($mda_records->count() > 0){
                 $status = true;
