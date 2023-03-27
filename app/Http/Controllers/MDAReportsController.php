@@ -24,6 +24,16 @@ class MDAReportsController extends Controller
         return $this->service->reportIndex($request);
     }
 
+    public function getPaymentStatusList(Request $request)
+    {
+        return $this->service->paymentStatusList($request);
+    }
+
+    public function getMdaList(Request $request)
+    {
+        return $this->service->mdaList($request, true);
+    }
+
     public function reportByMDA(Request $request)
     {
         return $this->service->reportByMDA($request);

@@ -172,8 +172,11 @@ Route::group([
     // START: MDA Reports
     Route::group(['middleware' => ['role:revenue_manager.revenue_super_admin.executive_director.executive_chairman']], function () {
         Route::prefix('mda-report')->group(function () {
-            Route::post('/', 'MDAReportsController@index');
+            Route::get('/', 'MDAReportsController@index');
+            Route::get('/mda-list', 'MDAReportsController@getMdaList');
+            Route::get('/payment-status-list', 'MDAReportsController@getPaymentStatusList');
             Route::post('/by-mda', 'MDAReportsController@reportByMDA');
+            Route::post('/by-mda/detail/{id}', 'MDAReportsController@showSingleMda');
         });
     });
     // END: MDA Reports

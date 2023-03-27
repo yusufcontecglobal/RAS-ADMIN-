@@ -1370,6 +1370,51 @@ class MDAServices {
         return $res;
     }
 
+    public function mdaList(Request $request, $active=true)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;
+        try {
+            if ($active)
+                $mda_list = MDATypes::select('id','mda_ref_no','mda_name')->where(['status'=>'active'])->get();
+            else
+                $mda_list = MDATypes::select('id','mda_ref_no','mda_name')->get();
+
+            if ($mda_list->count() >0){
+                $status = true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+            $responseData = $mda_list;
+        }catch (Throwable $exception){
+            $responseMessage = 'Error has occurred.';
+            $error = LogUtils::errorLog($exception);
+        }
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@mdaList'));
+        return $res;
+
+
+    }
+
+    public function paymentStatusList(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='Success';
+        $error =null;
+        $status=true;
+
+        $responseData = MDAReportsController::PAYMENT_STATUS;
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@index'));
+        return $res;
+    }
+
     /**
      * Generate reports by MDA
      */
@@ -1382,12 +1427,7 @@ class MDAServices {
 
         if (!$request->date_to)
             $request->date_to = Carbon::now();
-//        if ($request->date_to < $request->date_from){
-//            $request->date_to = Carbon::now()->endOfYear();
-//            $request->date_from = Carbon::now()->startOfYear();
-//        }
 
-        $mda_list = MDATypes::select('id','mda_ref_no','mda_name')->where(['status'=>'active'])->get();
         $responseData = [];
 
         $request->validate([
@@ -1395,11 +1435,19 @@ class MDAServices {
             'payment_status'=>['nullable','integer',Rule::in([0,1,2])],
             'date_from'=>['nullable','date'],
             'date_to'=>['nullable','date','after:date_from'],
+            'mda_id'=>['nullable','integer','exists:m_d_a_types,id'],
         ]);
+        $query = [];
+        if ($request->filled('mda_id')){
+            $query = array_merge($query,['m_d_a_types.id' => $request->mda_id]);
+        }
+        if ($request->filled('payment_status')){
+            $query = array_merge($query,['m_d_a_assessments.payment_status' => (int)$request->payment_status]);
+        }
 
 //        $user = User::find(auth()->id());
         try {
-            $mdas = DB::table("m_d_a_assessments")
+            $mdas = DB::table("m_d_a_assessments")->where($query)
                 ->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
                     'm_d_a_assessments.id as mda_id',
@@ -1411,14 +1459,8 @@ class MDAServices {
 
                 )
                 ->groupBy('mda_id');
-            if ($request->mda_id)
-                $mdas->where('mda_id',$request->mda_id);
-
             if ($request->date_from)
                 $mdas->whereBetween('m_d_a_assessments.created_at',[$request->date_from,$request->date_to]);
-
-            if ($request->payment_status)
-                $mdas->where('m_d_a_assessments.payment_status',$request->payment_status);
 
             if ($mdas->count() > 0){
                 $status = true;
@@ -1428,13 +1470,13 @@ class MDAServices {
             }
 
             if($request->per_page){
-                $responseData['data'] = $mdas->paginate((int) $request->per_page);
+                $responseData = $mdas->paginate((int) $request->per_page);
             }else{
-                $responseData['data'] = $mdas->paginate(10);
+                $responseData = $mdas->paginate(10);
             }
-            $responseData['mda_list'] = $mda_list;
-            $responseData['payment_status'] = MDAReportsController::PAYMENT_STATUS;
-            $responseData['filters'] = [$request->all()];
+
+
+//            $responseData['filters'] = [$request->all()];
 
         }catch (Throwable $exception){
             $responseMessage = 'Error has occurred.';
@@ -1444,6 +1486,18 @@ class MDAServices {
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@reportByMDA'));
         return $res;
+    }
+
+    public function showSingleMda(Request $request, $id)
+    {
+        $responseData = null;
+        $error = null;
+        $status = false;
+        $responseMessage = '';
+
+        $query = [
+            'id' => $id,
+        ];
     }
 
 }
