@@ -109,23 +109,31 @@ class SmsUtils
 
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_VERBOSE, 1);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: text/xml'));
         curl_setopt($ch, CURLOPT_POSTFIELDS, $req);
+        $res = curl_exec($ch);
 
-
-        if (curl_errno($ch)) {
+        // if (curl_errno($ch)) {
+        //     $result =  curl_error($ch);
+        //     $logData['Response'] = array('time' => date('Y-m-d H:i:s'), 'data' => $result);
+        //     $responseMessage = 'Failed to send SMS.';
+        //     $responseData = $result;
+        //     // return false;
+        // } 
+        
+        if($res === false)
+        {
             $result =  curl_error($ch);
             $logData['Response'] = array('time' => date('Y-m-d H:i:s'), 'data' => $result);
             $responseMessage = 'Failed to send SMS.';
             $responseData = $result;
-            // return false;
-        } else {
+        }else {
             //getting response from server
-            $res = curl_exec($ch);
+            //$res = curl_exec($ch);
             curl_close($ch);
             $responseMessage = 'SMS sent successfully.';
             $status = true;
