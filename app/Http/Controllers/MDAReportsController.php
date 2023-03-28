@@ -44,4 +44,9 @@ class MDAReportsController extends Controller
         return $this->service->showSingleMda($request, $id);
     }
 
+    public function reportByAssessmentCollection(Request $request)
+    {
+        return $this->service->reportByAssessmentCollection($request);
+    }
+
 }

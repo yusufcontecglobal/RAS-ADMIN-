@@ -1522,7 +1522,7 @@ class MDAServices {
                 ->select(
                     'm_d_a_assessment_records.id',
                     'm_d_a_assessment_records.tax_base_amount as amount_assessed',
-                    'm_d_a_assessment_records.transaction_amount as amount_paid',
+                    'm_d_a_assessment_records.amount_paid as amount_paid',
                     'm_d_a_assessment_records.taxpayer_id',
                     'businesses.business_name',
                     DB::raw('(
@@ -1551,10 +1551,10 @@ class MDAServices {
             }
 
             if ($request->taxpayer_name) {
-//                $mda_records->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
-//                    ->orWhere(function ($q) use ($taxpayerNameSearch) {
-//                        $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
-//                        // use binding for raw queries
+                $mda_records->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
+                    ->orWhere(function ($q) use ($taxpayerNameSearch) {
+                        $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+                        // use binding for raw queries
 //                        $q->orWhereRaw("? LIKE CONCAT(individuals.first_name, '%') OR ? LIKE CONCAT(individuals.surname, '%')")
 //                            ->setBindings([
 //                                $taxpayerNameSearch,
@@ -1563,9 +1563,8 @@ class MDAServices {
 //                        $q->orWhereRaw("? LIKE CONCAT(corporates.company_name, '%')")
 //                            ->setBindings([
 //                                $taxpayerNameSearch,
-//                                $taxpayerNameSearch
 //                            ]);
-//                    });
+                    });
             }
 
             if ($mda_records->count() > 0){
@@ -1588,6 +1587,64 @@ class MDAServices {
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMda'));
+        return $res;
+    }
+
+    public function reportByAssessmentCollection(Request $request)
+    {
+        $responseData=null;
+        $responseMessage='';
+        $error =null;
+        $status=false;
+
+        $request->validate([
+            'per_page'=>['nullable','integer'],
+            'payment_status'=>['nullable','integer',Rule::in([0,1,2])],
+            'date_from'=>['nullable','date'],
+            'date_to'=>['nullable','date','after:date_from'],
+            'mda_id'=>['nullable','integer','exists:m_d_a_types,id'],
+        ]);
+
+        if (!$request->date_to)
+            $request->date_to = Carbon::now();
+
+        $query = [];
+        if ($request->filled('mda_id')){
+            $query = array_merge($query,['m_d_a_types.id' => $request->mda_id]);
+        }
+        if ($request->filled('payment_status')){
+            $query = array_merge($query,['m_d_a_assessments.payment_status' => (int)$request->payment_status]);
+        }
+
+        try {
+            $assessments = DB::table("m_d_a_assessment")->where($query)
+                ->leftJoin('revenue_types', 'revenue_types.id', '=','m_d_a_assessments.revenue_type_id')
+                ->select()
+                ->groupBy();
+
+            if ($request->date_from)
+                $assessments->whereBetween('m_d_a_assessments.created_at',[$request->date_from,$request->date_to]);
+
+            if ($assessments->count() > 0){
+                $status = true;
+                $responseMessage = "Query Ok";
+            }else{
+                $responseMessage = "No Data was found";
+            }
+
+            if($request->per_page){
+                $responseData = $assessments->paginate((int) $request->per_page);
+            }else {
+                $responseData = $assessments->paginate(10);
+            }
+
+        }catch (Throwable $exception){
+            $responseMessage = 'Error has occurred.';
+            $error = LogUtils::errorLog($exception);
+        }
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@reportByAssessmentCollection'));
         return $res;
     }
 

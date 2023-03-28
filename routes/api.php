@@ -177,6 +177,8 @@ Route::group([
             Route::get('/payment-status-list', 'MDAReportsController@getPaymentStatusList');
             Route::post('/by-mda', 'MDAReportsController@reportByMDA');
             Route::post('/by-mda/detail/{id}', 'MDAReportsController@showSingleMda');
+
+            Route::post('/assessment-collection',  'MDAReportsController@reportByAssessmentCollection');
         });
     });
     // END: MDA Reports
