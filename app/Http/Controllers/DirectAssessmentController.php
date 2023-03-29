@@ -32,7 +32,7 @@ class DirectAssessmentController extends Controller
 {
 
     /**
-     * 
+     *
      * Get assessments
      */
     public function index(Request $request)
@@ -202,7 +202,7 @@ class DirectAssessmentController extends Controller
 
     /**
      * get list of direct assessments and some associated data
-     * 
+     *
      */
     public function list(Request $request)
     {
@@ -352,6 +352,7 @@ class DirectAssessmentController extends Controller
                     ->where($yearQuery)
                     ->where($queryUsers);
 
+
                 // search in multiple columns
                 if ($request->taxpayer_name) {
                     $assessments->where('first_name', 'LIKE', $taxpayerNameSearch . "%")
@@ -461,7 +462,7 @@ class DirectAssessmentController extends Controller
     }
 
     /**
-     * 
+     *
      * Generate Direct Assessment
      */
     public function store(Request $request)
@@ -673,7 +674,7 @@ class DirectAssessmentController extends Controller
     }
 
     /**
-     * 
+     *
      * Edits Direct assessment approval status
      */
     public function approvalHandler(Request $request)
@@ -715,7 +716,7 @@ class DirectAssessmentController extends Controller
     }
 
     /**
-     * 
+     *
      * Edit assessment
      */
     public function update(Request $request)
@@ -873,7 +874,7 @@ class DirectAssessmentController extends Controller
                 return response()->json($res);
             }
 
-            // update gross_income, taxable_income, non_taxable_income and amount_due            
+            // update gross_income, taxable_income, non_taxable_income and amount_due
             $assessment->update(array_merge($record['data'], [
                 'editable' => false,
                 'status' => 0,
@@ -887,7 +888,7 @@ class DirectAssessmentController extends Controller
             $appeal->edit = DAAppeal::EDIT; // since 0: default, 1: approved, and 2: rejected statuses already taken; 3: assessment edited
             $appeal->save();
 
-            // commit if all OK 
+            // commit if all OK
             DB::commit();
 
             $status = true;
@@ -910,7 +911,7 @@ class DirectAssessmentController extends Controller
 
 
     /**
-     * 
+     *
      * create Best of Judgement assessment
      */
     public function createBojAssessment(Request $request)
@@ -1022,7 +1023,7 @@ class DirectAssessmentController extends Controller
     }
 
     /**
-     * 
+     *
      * Get an assessment
      */
     public function show(Request $request, $id)
@@ -1096,7 +1097,7 @@ class DirectAssessmentController extends Controller
     }
 
     /**
-     * 
+     *
      * Get assessment types
      */
     public function assessmentTypes(Request $request)

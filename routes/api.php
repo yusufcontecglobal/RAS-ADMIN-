@@ -178,7 +178,11 @@ Route::group([
             Route::post('/by-mda', 'MDAReportsController@reportByMDA');
             Route::post('/by-mda/detail/{id}', 'MDAReportsController@showSingleMda');
 
-            Route::post('/assessment-collection',  'MDAReportsController@reportByAssessmentCollection');
+            Route::post('/by-assessment-collection',  'MDAReportsController@reportByAssessmentCollection');
+            Route::post('/by-assessment-collection/detail/{id}',  'MDAReportsController@showSingleCollection');
+
+            Route::post('/by-mda-assessment', 'MDAReportsController@reportByMdaAssessment');
+            Route::post('/by-mda-assessment/detail/{id}', 'MDAReportsController@showSingleMdaAssessment');
         });
     });
     // END: MDA Reports

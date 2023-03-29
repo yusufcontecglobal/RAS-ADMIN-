@@ -46,7 +46,22 @@ class MDAReportsController extends Controller
 
     public function reportByAssessmentCollection(Request $request)
     {
-        return $this->service->reportByAssessmentCollection($request);
+        return $this->service->getReportByAssessmentCollection($request);
+    }
+
+    public function showSingleCollection(Request $request, $id)
+    {
+        return $this->service->showSingleCollection($request, $id);
+    }
+
+    public function reportByMdaAssessment(Request $request)
+    {
+        return $this->service->getReportByMdaAssessment($request);
+    }
+
+    public function showSingleMdaAssessment(Request $request, $id)
+    {
+        return $this->service->showSingleMdaAssessment($request, $id);
     }
 
 }
