@@ -19,6 +19,7 @@ use App\Models\MDAFrequency;
 use App\Models\MDAItemMapping;
 use App\Models\MDARevenueSubheadItem;
 use App\Models\MDATypes;
+use App\Models\RevenueStream;
 use App\Models\TaxpayerType;
 use App\User;
 use Carbon\Carbon;
@@ -1509,6 +1510,7 @@ class MDAServices {
         $taxpayerIdSearch = $request->taxpayer_id;
         $taxpayerNameSearch = $request->taxpayer_name;
         $description_text = 'MDA Assessment for';
+        $mda_revenue_stream = RevenueStream::MDAASSESSMENT;
 
         try {
 
@@ -1545,9 +1547,9 @@ class MDAServices {
                     END
                 ) AS transaction_id')
                 )
-                ->where(function ($q) use ($description_text){
-                    $q->where('trans1.description', 'LIKE', '%'.$description_text.'%')
-                        ->orWhere('trans2.description', 'LIKE', $description_text.'%');
+                ->where(function ($q) use ($mda_revenue_stream){
+                    $q->where('trans1.revenue_stream',$mda_revenue_stream)
+                        ->orWhere('trans2.revenue_stream',$mda_revenue_stream);
                 })
                 ->orderBy('m_d_a_assessment_records.created_at', 'desc');
 
@@ -1874,6 +1876,7 @@ class MDAServices {
                     DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
                     DB::raw('SUM(m_d_a_assessments.balance) AS balance'),
                     DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
+                    DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
 
                 )
                 ->groupBy('mda_id');
@@ -1911,8 +1914,9 @@ class MDAServices {
 
     }
 
-    public function showSingleMdaAssessment(Request $request, $id): array
+    public function showSingleMdaAssessment(Request $request, $id) //by revenue head
     {
+
         $responseData = null;
         $error = null;
         $status = false;
@@ -1931,10 +1935,27 @@ class MDAServices {
         $records = [];
 
         try {
+            $range = [];
+            $date_range = [];
+            $do = DB::table('m_d_a_assessments')->where($query)->pluck('created_at');
+            if (count($do)){
+                foreach ($do as $done){
+                    $range[] = strtotime($done);
+                }
+                $date_range['start_date'] = date('Y-m-d H:i:s',min($range));
+                $date_range['end_date'] = date('Y-m-d H:i:s',max($range));
+            }else{
+                $date_range['start_date'] = null;
+                $date_range['end_date'] = Carbon::now();
+            }
+
 //            $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
             $mda_records = DB::table('m_d_a_item_mappings')
-                ->where($query)
-                ->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
+                ->where($query);
+            if (!is_null($date_range['start_date'])){
+                $mda_records->whereBetween('m_d_a_item_mappings.created_at',[$date_range['start_date'],$date_range['end_date']]);
+            }
+            $mda_records->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
                 ->leftJoin('m_d_a_frequencies', 'm_d_a_frequencies.id', '=', 'm_d_a_item_mappings.frequency_id')
                 ->leftJoin('revenue_types', 'revenue_types.id', '=', 'm_d_a_item_mappings.revenue_type_id')
                 ->leftJoin('m_d_a_revenue_subhead_items', 'm_d_a_revenue_subhead_items.id', '=', 'm_d_a_item_mappings.subhead_item_id')
@@ -1952,15 +1973,11 @@ class MDAServices {
                     'revenue_types.revenue_type',
                     'm_d_a_revenue_sub_heads.mda_revenue_head_id',
                     'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
-//                    'm_d_a_item_mappings.tax_base_amount as total_assessment',
-//                    'm_d_a_item_mappings.tax_amount as total_payment',
-                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) as total_assessment'),
-                    DB::raw('SUM(m_d_a_item_mappings.tax_amount) as total_payment'),
+                    DB::raw('m_d_a_item_mappings.tax_base_amount as total_assessment'),
+                    DB::raw('m_d_a_item_mappings.tax_amount as total_payment'),
 //                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) - SUM(m_d_a_item_mappings.tax_amount)) as total_balance'),
                 )
-                ->groupBy('m_d_a_revenue_heads.id')
                 ->orderBy('m_d_a_item_mappings.created_at', 'desc');
-
 
             if ($mda_records->count() > 0){
                 $status = true;
@@ -2004,7 +2021,7 @@ class MDAServices {
         }
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMda'));
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMdaAssessment'));
         return $res;
     }
 
