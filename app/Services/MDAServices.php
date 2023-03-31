@@ -1508,6 +1508,7 @@ class MDAServices {
 
         $taxpayerIdSearch = $request->taxpayer_id;
         $taxpayerNameSearch = $request->taxpayer_name;
+        $description_text = 'MDA Assessment for';
 
         try {
 
@@ -1544,6 +1545,10 @@ class MDAServices {
                     END
                 ) AS transaction_id')
                 )
+                ->where(function ($q) use ($description_text){
+                    $q->where('trans1.description', 'LIKE', '%'.$description_text.'%')
+                        ->orWhere('trans2.description', 'LIKE', $description_text.'%');
+                })
                 ->orderBy('m_d_a_assessment_records.created_at', 'desc');
 
             if ($request->taxpayer_id){
