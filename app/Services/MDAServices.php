@@ -1451,13 +1451,14 @@ class MDAServices {
         try {
             $mdas = DB::table("m_d_a_assessments")->where($query);
             if ($request->date_from)
-                $mdas->whereBetween('m_d_a_assessments.created_at',[$request->date_from,$request->date_to]);
+                $mdas->whereBetween('m_d_a_assessments.date_generated',[$request->date_from,$request->date_to]);
             $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
                         'm_d_a_assessments.mda_id as mda_id',
                         'm_d_a_assessments.mda_assessment_id',
                         'm_d_a_types.mda_ref_no',
                         'm_d_a_types.mda_name',
+                        'm_d_a_assessments.date_generated',
                         DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
                         DB::raw('SUM(m_d_a_assessments.balance) AS total_balance'),
                         DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
@@ -1513,7 +1514,6 @@ class MDAServices {
         $mda_revenue_stream = RevenueStream::MDAASSESSMENT;
 
         try {
-
             $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
             $mda_records = DB::table('m_d_a_assessment_records')
                 ->whereIn('mda_assessment_id',$mda_assessment_ids)
@@ -1528,6 +1528,7 @@ class MDAServices {
                     'm_d_a_assessment_records.amount_paid as amount_paid',
                     'm_d_a_assessment_records.taxpayer_id',
                     'businesses.business_name',
+                    'm_d_a_assessment_records.created_at',
                     DB::raw('(
                     CASE
                     WHEN individuals.first_name is null THEN corporates.company_name
@@ -1637,6 +1638,7 @@ class MDAServices {
                     "item_to_mda_mapping_id",
                     "revenue_types.revenue_type as revenueName",
                     "revenue_types.id as revenueTypeID",
+                    "m_d_a_assessment_records.created_at",
 
                 )
                 ->groupBy("m_d_a_assessment_records.item_to_mda_mapping_id");
@@ -1866,13 +1868,20 @@ class MDAServices {
         }
 
         try {
-            $mdas = DB::table("m_d_a_assessments")->where($query)
-                ->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
+            $mdas = DB::table("m_d_a_assessments")->where($query);
+            if ($request->date_from)
+                $mdas->whereBetween('m_d_a_assessments.date_generated',[$request->date_from,$request->date_to]);
+
+            if ($request->mda_name)
+                $mdas->where('m_d_a_types.mda_name', 'LIKE', "%" . $mdaNameSearch . "%");
+
+                $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
                     'm_d_a_assessments.mda_id as mda_id',
                     'm_d_a_assessments.mda_assessment_id',
                     'm_d_a_types.mda_ref_no as entity_code',
                     'm_d_a_types.mda_name',
+                    'm_d_a_assessments.date_generated',
                     DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
                     DB::raw('SUM(m_d_a_assessments.balance) AS balance'),
                     DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
@@ -1880,12 +1889,7 @@ class MDAServices {
 
                 )
                 ->groupBy('mda_id');
-            if ($request->date_from)
-                $mdas->whereBetween('m_d_a_assessments.created_at',[$request->date_from,$request->date_to]);
 
-            if ($request->mda_name) {
-                $mdas->where('m_d_a_types.mda_name', 'LIKE', "%" . $mdaNameSearch . "%");
-            }
 
             if ($mdas->count() > 0){
                 $status = true;
@@ -1937,7 +1941,7 @@ class MDAServices {
         try {
             $range = [];
             $date_range = [];
-            $do = DB::table('m_d_a_assessments')->where($query)->pluck('created_at');
+            $do = DB::table('m_d_a_assessments')->where($query)->pluck('date_generated');
             if (count($do)){
                 foreach ($do as $done){
                     $range[] = strtotime($done);
@@ -1973,6 +1977,7 @@ class MDAServices {
                     'revenue_types.revenue_type',
                     'm_d_a_revenue_sub_heads.mda_revenue_head_id',
                     'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
+                    'm_d_a_item_mappings.created_at',
                     DB::raw('m_d_a_item_mappings.tax_base_amount as total_assessment'),
                     DB::raw('m_d_a_item_mappings.tax_amount as total_payment'),
 //                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) - SUM(m_d_a_item_mappings.tax_amount)) as total_balance'),
@@ -2000,7 +2005,7 @@ class MDAServices {
                         "mda_id" => $datum->mda_id,
                         "mapping_id" => $datum->id,
                         "mda_revenue_head_id" => $datum->mda_revenue_head_id,
-//                        "mda_computation" => $datum->mda_computation,
+                        "created_at" => $datum->created_at,
 //                        "mda_frequency" => $datum->mda_frequency,
                         "revenue_type" => $datum->revenue_type,
                         "revenue_head" => $datum->revenue_head,
