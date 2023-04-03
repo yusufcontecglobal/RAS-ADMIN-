@@ -23,6 +23,7 @@ use App\Models\RevenueStream;
 use App\Models\TaxpayerType;
 use App\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -1361,9 +1362,9 @@ class MDAServices {
         $error =null;
         $status=true;
         $options = [
-            ['id'=>0, 'label'=>'Report by MDA', 'url'=>''],
-            ['id'=>1, 'label'=>'Assessment Collection & Distribution', 'url'=>''],
-            ['id'=>2, 'label'=>'Report by MDA Assessment', 'url'=>''],
+            ['id'=>0, 'label'=>'Report by MDA', 'url'=>'/mdareports'],
+            ['id'=>1, 'label'=>'Assessment Collection & Distribution', 'url'=>'/assessmentcollection'],
+            ['id'=>2, 'label'=>'Report by MDA Assessment', 'url'=>'/mdaassessmentreports'],
         ];
         $responseData = $options;
 
@@ -1450,8 +1451,15 @@ class MDAServices {
 
         try {
             $mdas = DB::table("m_d_a_assessments")->where($query);
-            if ($request->date_from)
+            if ($request->date_from){
                 $mdas->whereBetween('m_d_a_assessments.date_generated',[$request->date_from,$request->date_to]);
+                Cache::put('filter_date_from', $request->date_from);
+                Cache::put('filter_date_to', $request->date_to);
+            }else{
+                Cache::forget('filter_date_from');
+                Cache::forget('filter_date_to');
+            }
+
             $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
                         'm_d_a_assessments.mda_id as mda_id',
@@ -1463,7 +1471,6 @@ class MDAServices {
                         DB::raw('SUM(m_d_a_assessments.balance) AS total_balance'),
                         DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
                 )
-//                ->whereNotNull('m_d_a_types.mda_name')
                 ->groupBy('mda_id');
 
             if ($mdas->count() > 0){
@@ -1514,18 +1521,47 @@ class MDAServices {
         $mda_revenue_stream = RevenueStream::MDAASSESSMENT;
 
         try {
-            $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
+            $mda_assessments = DB::table("m_d_a_assessments")->where($query)
+                ->whereBetween('m_d_a_assessments.date_generated',[Cache::get('filter_date_from'),Cache::get('filter_date_to')]);
+            $mda_assessment_ids = $mda_assessments->distinct()->pluck('mda_assessment_id');
+            $mda_assessment_dates = $mda_assessments->distinct()->pluck('date_generated');
+            $minDate = $maxDate = null;
+            $date_check = [];
+            if (count($mda_assessment_dates)){
+                foreach ($mda_assessment_dates as $date){
+                    $date_check[] = strtotime($date);
+                }
+                $minDate = date('Y-m-d H:i:s',min($date_check));
+                $maxDate = date('Y-m-d H:i:s',max($date_check));
+            }
+//            return response()->json([
+//                'minDate:'=>$minDate,
+//                'maxDate:'=>$maxDate,
+//                'mda_assessment_ids:'=>$mda_assessment_ids,
+//            ]);
             $mda_records = DB::table('m_d_a_assessment_records')
                 ->whereIn('mda_assessment_id',$mda_assessment_ids)
                 ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
-                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
-                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
+//                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
+//                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('transactions as trans1', function ($join) use ($minDate,$maxDate){
+                    $join->on('trans1.corporate_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(2)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(2)->format('Y-m-d H:i:s')."'"));
+                })
+                ->leftJoin('transactions as trans2', function ($join) use ($minDate,$maxDate){
+                    $join->on('trans2.individual_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join->on('trans2.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(2)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans2.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(2)->format('Y-m-d H:i:s')."'"));
+                })
+                ->distinct()
                 ->select(
                     'm_d_a_assessment_records.id',
-                    'm_d_a_assessment_records.tax_base_amount as amount_assessed',
-                    'm_d_a_assessment_records.amount_paid as amount_paid',
+                    DB::raw('m_d_a_assessment_records.mda_assessment_id AS mda_assessment_id'),
+                    DB::raw('m_d_a_assessment_records.tax_base_amount AS amount_assessed'),
+                    DB::raw('m_d_a_assessment_records.transaction_amount AS amount_paid'),
                     'm_d_a_assessment_records.taxpayer_id',
                     'businesses.business_name',
                     'm_d_a_assessment_records.created_at',
@@ -1546,13 +1582,13 @@ class MDAServices {
                     WHEN trans1.corporate_id is null THEN trans2.transaction_ref
                     WHEN trans2.individual_id is null THEN trans1.transaction_ref
                     END
-                ) AS transaction_id')
+                ) AS transaction_id'),
                 )
                 ->where(function ($q) use ($mda_revenue_stream){
                     $q->where('trans1.revenue_stream',$mda_revenue_stream)
                         ->orWhere('trans2.revenue_stream',$mda_revenue_stream);
-                })
-                ->orderBy('m_d_a_assessment_records.created_at', 'desc');
+                });
+
 
             if ($request->taxpayer_id){
                 $mda_records->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
@@ -1574,6 +1610,9 @@ class MDAServices {
 //                            ]);
                     });
             }
+
+            $mda_records->orderBy('m_d_a_assessment_records.created_at', 'desc')
+                ->groupBy('m_d_a_assessment_records.id');
 
             if ($mda_records->count() > 0){
                 $status = true;
