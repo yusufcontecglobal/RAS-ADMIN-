@@ -1984,6 +1984,7 @@ class MDAServices {
             'per_page'=>['nullable','integer'],
             'page'=>['nullable','integer'],
             'mda_id'=>['integer'],
+            'revenue_head_name'=>['nullable','string']
         ]);
 
         $query = [
@@ -2007,12 +2008,17 @@ class MDAServices {
                 $date_range['end_date'] = Carbon::now();
             }
 
-//            $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
+            $revenueHeadNameSearch = '';
+            if ($request->filled('revenue_head_name')){
+                $revenueHeadNameSearch = $request->revenue_head_name;
+            }
+
             $mda_records = DB::table('m_d_a_item_mappings')
                 ->where($query);
-            if (!is_null($date_range['start_date'])){
-                $mda_records->whereBetween('m_d_a_item_mappings.created_at',[$date_range['start_date'],$date_range['end_date']]);
-            }
+//            if (!is_null($date_range['start_date']))
+//                $mda_records->whereBetween('m_d_a_item_mappings.created_at',[$date_range['start_date'],$date_range['end_date']]);
+
+
             $mda_records->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
                 ->leftJoin('m_d_a_frequencies', 'm_d_a_frequencies.id', '=', 'm_d_a_item_mappings.frequency_id')
                 ->leftJoin('revenue_types', 'revenue_types.id', '=', 'm_d_a_item_mappings.revenue_type_id')
@@ -2030,13 +2036,18 @@ class MDAServices {
                     'm_d_a_frequencies.mda_frequency',
                     'revenue_types.revenue_type',
                     'm_d_a_revenue_sub_heads.mda_revenue_head_id',
+                    'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_subhead',
                     'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
                     'm_d_a_item_mappings.created_at',
-                    DB::raw('m_d_a_item_mappings.tax_base_amount as total_assessment'),
-                    DB::raw('m_d_a_item_mappings.tax_amount as total_payment'),
+                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) as total_assessment'),
+                    DB::raw('SUM(m_d_a_item_mappings.tax_amount) as total_payment'),
 //                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) - SUM(m_d_a_item_mappings.tax_amount)) as total_balance'),
                 )
+                ->groupBy('m_d_a_revenue_sub_heads.mda_revenue_head_id')
                 ->orderBy('m_d_a_item_mappings.created_at', 'desc');
+
+            if ($request->revenue_subhead)
+                $mda_records->where('m_d_a_revenue_heads.mda_revenue_name', 'LIKE', "%" . $revenueHeadNameSearch . "%");
 
             if ($mda_records->count() > 0){
                 $status = true;
@@ -2063,6 +2074,7 @@ class MDAServices {
 //                        "mda_frequency" => $datum->mda_frequency,
                         "revenue_type" => $datum->revenue_type,
                         "revenue_head" => $datum->revenue_head,
+//                        "revenue_subhead" => $datum->revenue_subhead,
                         "total_assessment" => $total_assessment,
                         "total_payment" => $datum->total_payment,
                         "total_balance" => (double)$total_assessment - (double)$datum->total_payment
@@ -2084,35 +2096,66 @@ class MDAServices {
         return $res;
     }
 
-    public function showSingleMdaAssessmentSubhead(Request $request, $id): array
+    public function showSingleMdaAssessmentSubhead(Request $request, $mda_id, $mda_head_id)
     {
         $responseData = null;
         $error = null;
         $status = false;
         $responseMessage = '';
-        $request->mda_id = $id;
+        $request->mda_id = $mda_id;
+        $request->mda_head_id = $mda_head_id;
         $request->validate([
             'per_page'=>['nullable','integer'],
             'page'=>['nullable','integer'],
             'mda_id'=>['integer'],
+            'mda_head_id'=>['integer'],
+            'revenue_subhead_name'=>['nullable','string']
         ]);
 
         $query = [
-            'mda_id' => $id,
+            'mda_id' => $mda_id,
         ];
 
         $records = [];
+
         try {
-            $mda_assessment_ids = DB::table("m_d_a_assessments")->where($query)->pluck('mda_assessment_id');
+            $range = [];
+            $date_range = [];
+            $do = DB::table('m_d_a_assessments')->where($query)->pluck('date_generated');
+            if (count($do)){
+                foreach ($do as $done){
+                    $range[] = strtotime($done);
+                }
+                $date_range['start_date'] = date('Y-m-d H:i:s',min($range));
+                $date_range['end_date'] = date('Y-m-d H:i:s',max($range));
+            }else{
+                $date_range['start_date'] = null;
+                $date_range['end_date'] = Carbon::now();
+            }
+
+            $revenueSubheadNameSearch = '';
+            if ($request->filled('revenue_subhead_name')){
+                $revenueSubheadNameSearch = $request->revenue_subhead_name;
+            }
+
             $mda_records = DB::table('m_d_a_item_mappings')
-                ->where($query)
-                ->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
+                ->where($query);
+//            if (!is_null($date_range['start_date']))
+//                $mda_records->whereBetween('m_d_a_item_mappings.created_at',[$date_range['start_date'],$date_range['end_date']]);
+
+
+            $mda_records->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
                 ->leftJoin('m_d_a_frequencies', 'm_d_a_frequencies.id', '=', 'm_d_a_item_mappings.frequency_id')
                 ->leftJoin('revenue_types', 'revenue_types.id', '=', 'm_d_a_item_mappings.revenue_type_id')
                 ->leftJoin('m_d_a_revenue_subhead_items', 'm_d_a_revenue_subhead_items.id', '=', 'm_d_a_item_mappings.subhead_item_id')
-                ->leftJoin('m_d_a_revenue_sub_heads', 'm_d_a_revenue_sub_heads.id', '=', 'm_d_a_revenue_subhead_items.mda_revenue_subhead_id')
+                ->leftJoin('m_d_a_revenue_sub_heads', function ($join) use ($mda_head_id){
+                    $join->on('m_d_a_revenue_sub_heads.id', '=', 'm_d_a_revenue_subhead_items.mda_revenue_subhead_id');
+                    $join->on('m_d_a_revenue_sub_heads.mda_revenue_head_id', '=', DB::raw($mda_head_id));
+                })
                 ->leftJoin('m_d_a_revenue_heads', 'm_d_a_revenue_heads.id', '=', 'm_d_a_revenue_sub_heads.mda_revenue_head_id')
-//                ->leftJoinWhere()
+                ->where('m_d_a_revenue_sub_heads.mda_revenue_head_id','!=', 'NULL')
+//                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
+//                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
                 ->select(
                     'm_d_a_item_mappings.id',
                     'm_d_a_item_mappings.mda_id',
@@ -2122,49 +2165,58 @@ class MDAServices {
                     'm_d_a_frequencies.mda_frequency',
                     'revenue_types.revenue_type',
                     'm_d_a_revenue_sub_heads.mda_revenue_head_id',
-                    'm_d_a_revenue_sub_heads.id as mda_revenue_sub_head_id',
+                    'm_d_a_revenue_sub_heads.id as revenue_subhead_id',
+                    'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_subhead',
                     'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
-                    'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_sub_head',
+                    'm_d_a_item_mappings.created_at',
                     DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) as total_assessment'),
                     DB::raw('SUM(m_d_a_item_mappings.tax_amount) as total_payment'),
-                )
-                ->groupBy('m_d_a_revenue_sub_heads.id')
+//                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) - SUM(m_d_a_item_mappings.tax_amount)) as total_balance'),
+                );
+
+            if ($request->revenue_subhead_name)
+                $mda_records->where('m_d_a_revenue_sub_heads.mda_revenue_rule_name', 'LIKE', "%" . $revenueSubheadNameSearch . "%");
+
+            $mda_records->groupBy('m_d_a_revenue_sub_heads.id')
                 ->orderBy('m_d_a_item_mappings.created_at', 'desc');
 
 
-            if ($mda_records->count() > 0) {
+            if ($mda_records->count() > 0){
                 $status = true;
                 $responseMessage = "Query Ok";
 
-                if ($request->per_page) {
-                    $data = $mda_records->paginate((int)$request->per_page);
-                } else {
+                if($request->per_page){
+                    $data = $mda_records->paginate((int) $request->per_page);
+                }else{
                     $data = $mda_records->paginate(10);
                 }
 
                 $responseData = collect($data)->toArray();
 
-                foreach ($responseData['data'] as $datum) {
+                foreach ($responseData['data'] as $datum){
                     $total_assessment = $datum->total_assessment;
-                    if ($datum->computation_id == 2) {
-                        $total_assessment = $total_assessment * ($datum->percentage / 100);
+                    if ($datum->computation_id == 2){
+                        $total_assessment = $total_assessment * ($datum->percentage/100);
                     }
                     $records[] = [
                         "mda_id" => $datum->mda_id,
                         "mapping_id" => $datum->id,
                         "mda_revenue_head_id" => $datum->mda_revenue_head_id,
-                        "mda_revenue_sub_head_id" => $datum->mda_revenue_sub_head_id,
-//                        "mda_computation" => $datum->mda_computation,
+                        "created_at" => $datum->created_at,
 //                        "mda_frequency" => $datum->mda_frequency,
                         "revenue_type" => $datum->revenue_type,
-                        "revenue_head" => $datum->revenue_head,
-                        "revenue_sub_head" => $datum->revenue_sub_head,
+//                        "revenue_head" => $datum->revenue_head,
+                        "revenue_subhead" => $datum->revenue_subhead,
+                        "revenue_subhead_id" => $datum->revenue_subhead_id,
                         "total_assessment" => $total_assessment,
                         "total_payment" => $datum->total_payment,
                         "total_balance" => (double)$total_assessment - (double)$datum->total_payment
                     ];
                 }
                 $responseData['data'] = $records;
+
+            }else{
+                $responseMessage = "No Data was found";
             }
 
         }catch (Throwable $exception){
@@ -2173,9 +2225,213 @@ class MDAServices {
         }
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
-        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMdaAssessmentSubhead'));
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMdaAssessment'));
         return $res;
     }
+
+    public function showSingleMdaAssessmentSubheadTransactions(Request $request, $mda_id, $mda_head_id, $mda_subhead_id)
+    {
+        $responseData = null;
+        $error = null;
+        $status = false;
+        $responseMessage = '';
+        $request->mda_id = $mda_id;
+        $request->mda_head_id = $mda_head_id;
+        $request->mda_subhead_id = $mda_subhead_id;
+        $request->validate([
+            'per_page'=>['nullable','integer'],
+            'page'=>['nullable','integer'],
+            'mda_id'=>['integer'],
+            'mda_head_id'=>['integer'],
+            'mda_subhead_id'=>['integer'],
+            'taxpayer_id'=>['nullable','string'],
+            'taxpayer_name'=>['nullable','string'],
+        ]);
+
+        $query = [
+            'mda_id' => $mda_id,
+        ];
+
+        $records = [];
+
+        try {
+            $range = [];
+            $date_range = [];
+            $mda_revenue_stream = RevenueStream::MDAASSESSMENT;
+            $do = DB::table('m_d_a_assessments')->where($query)->pluck('date_generated');
+            if (count($do)){
+                foreach ($do as $done){
+                    $range[] = strtotime($done);
+                }
+                $date_range['start_date'] = date('Y-m-d H:i:s',min($range));
+                $date_range['end_date'] = date('Y-m-d H:i:s',max($range));
+            }else{
+                $date_range['start_date'] = null;
+                $date_range['end_date'] = Carbon::now();
+            }
+
+            $taxpayerIdSearch = '';
+            $taxpayerNameSearch = '';
+            if ($request->filled('taxpayer_id')){
+                $taxpayerIdSearch = $request->taxpayer_id;
+            }
+            if ($request->filled('taxpayer_name')){
+                $taxpayerNameSearch = $request->taxpayer_name;
+            }
+
+            $mda_assessments = DB::table("m_d_a_assessments")->where($query);
+            if ($date_range['start_date']){
+                $mda_assessments->whereBetween('m_d_a_assessments.date_generated',[$date_range['start_date'] ,$date_range['end_date']]);
+            }
+            $mda_assessment_ids = $mda_assessments->distinct()->pluck('mda_assessment_id');
+            $mda_assessment_dates = $mda_assessments->pluck('date_generated');
+
+            $mda_records = DB::table('m_d_a_assessment_records')
+                ->whereIn('mda_assessment_id',$mda_assessment_ids)
+                ->leftJoin('m_d_a_item_mappings', 'm_d_a_item_mappings.mda_id', '=', DB::raw($request->mda_id))
+                ->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
+                ->leftJoin('m_d_a_frequencies', 'm_d_a_frequencies.id', '=', 'm_d_a_item_mappings.frequency_id')
+                ->leftJoin('revenue_types', 'revenue_types.id', '=', 'm_d_a_item_mappings.revenue_type_id')
+                ->leftJoin('m_d_a_revenue_subhead_items', 'm_d_a_revenue_subhead_items.id', '=', 'm_d_a_item_mappings.subhead_item_id')
+                ->leftJoin('m_d_a_revenue_sub_heads', function ($join) use ($mda_head_id){
+                    $join->on('m_d_a_revenue_sub_heads.id', '=', 'm_d_a_revenue_subhead_items.mda_revenue_subhead_id');
+                    $join->on('m_d_a_revenue_sub_heads.mda_revenue_head_id', '=', DB::raw($mda_head_id));
+                })
+                ->leftJoin('m_d_a_revenue_heads', 'm_d_a_revenue_heads.id', '=', 'm_d_a_revenue_sub_heads.mda_revenue_head_id')
+                ->where('m_d_a_revenue_sub_heads.mda_revenue_head_id','!=', 'NULL')
+                ->where('m_d_a_revenue_sub_heads.id','=', DB::raw($mda_subhead_id))
+                ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
+                ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
+                ->leftJoin('transactions as trans1', function ($join) use ($date_range,$mda_revenue_stream){
+                    $join->on('trans1.corporate_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join->on('trans1.revenue_stream','=',DB::raw($mda_revenue_stream));
+                    $join->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($date_range['start_date'])->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($date_range['end_date'])->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+                })
+                ->leftJoin('transactions as trans2', function ($join2) use ($date_range,$mda_revenue_stream){
+                    $join2->on('trans2.individual_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join2->on('trans2.revenue_stream','=',DB::raw($mda_revenue_stream));
+                    $join2->on('trans2.created_at','>=',DB::raw("'".Carbon::parse($date_range['start_date'])->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join2->on('trans2.created_at','<=',DB::raw("'".Carbon::parse($date_range['end_date'])->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+                })
+                ->distinct()
+                ->select(
+                    'm_d_a_item_mappings.id',
+                    'm_d_a_item_mappings.mda_id',
+                    'm_d_a_item_mappings.computation_id',
+                    'm_d_a_computations.mda_computation_name as mda_computation',
+                    'm_d_a_item_mappings.percentage as percentage',
+                    'm_d_a_frequencies.mda_frequency',
+                    'revenue_types.revenue_type',
+                    'm_d_a_revenue_sub_heads.mda_revenue_head_id',
+                    'm_d_a_revenue_sub_heads.id as revenue_subhead_id',
+                    'm_d_a_revenue_sub_heads.mda_revenue_rule_name as revenue_subhead',
+                    'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
+                    'm_d_a_assessment_records.id as assessment_id',
+                    DB::raw('m_d_a_assessment_records.tax_base_amount AS amount_assessed'),
+                    DB::raw('m_d_a_assessment_records.transaction_amount AS amount_paid'),
+                    'm_d_a_assessment_records.taxpayer_id',
+                    'businesses.business_name',
+                    'm_d_a_assessment_records.created_at',
+//                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) as total_assessment'),
+//                    DB::raw('SUM(m_d_a_item_mappings.tax_amount) as total_payment'),
+                    DB::raw('(
+                    CASE
+                    WHEN individuals.first_name is null THEN corporates.company_name
+                    WHEN corporates.company_name is null THEN CONCAT(individuals.title," ",individuals.first_name," ",individuals.surname)
+                    END
+                ) AS taxpayer_name'),
+                    DB::raw('(
+                    CASE
+                    WHEN trans1.corporate_id is null THEN trans2.description
+                    WHEN trans2.individual_id is null THEN trans1.description
+                    END
+                ) AS transaction_description'),
+                    DB::raw('(
+                    CASE
+                    WHEN trans1.corporate_id is null THEN trans2.transaction_ref
+                    WHEN trans2.individual_id is null THEN trans1.transaction_ref
+                    END
+                ) AS transaction_id'),
+                    DB::raw('(
+                    CASE
+                    WHEN trans1.corporate_id is null THEN trans2.amount
+                    WHEN trans2.individual_id is null THEN trans1.amount
+                    END
+                ) AS transaction_amount'),
+                );
+
+            if ($request->taxpayer_id){
+                $mda_records->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
+            }
+
+            if ($request->taxpayer_name) {
+                $mda_records->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
+                    ->orWhere(function ($q) use ($taxpayerNameSearch) {
+                        $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+                    });
+            }
+
+            $mda_records->orderBy('m_d_a_item_mappings.created_at', 'desc');
+
+
+            if ($mda_records->count() > 0){
+                $status = true;
+                $responseMessage = "Query Ok";
+
+                if($request->per_page){
+                    $data = $mda_records->paginate((int) $request->per_page);
+                }else{
+                    $data = $mda_records->paginate(10);
+                }
+
+                $responseData = collect($data)->toArray();
+
+                foreach ($responseData['data'] as $datum){
+//                    $total_assessment = $datum->total_assessment;
+//                    if ($datum->computation_id == 2){
+//                        $total_assessment = $total_assessment * ($datum->percentage/100);
+//                    }
+                    $records[] = [
+                        "assessment_id" => $datum->assessment_id,
+                        "amount_assessed" => $datum->amount_assessed,
+                        "amount_paid" => $datum->amount_paid,
+                        "taxpayer_id" => $datum->taxpayer_id,
+                        "business_name" => $datum->business_name,
+                        "created_at" => $datum->created_at,
+                        "taxpayer_name" => $datum->taxpayer_name,
+                        "transaction_description" => $datum->transaction_description,
+                        "transaction_id" => $datum->transaction_id,
+                        "transaction_amount" => $datum->transaction_amount,
+                        "mapping_id" => $datum->id,
+                        "mda_revenue_head_id" => $datum->mda_revenue_head_id,
+                        "revenue_type" => $datum->revenue_type,
+//                        "revenue_head" => $datum->revenue_head,
+//                        "revenue_subhead" => $datum->revenue_subhead,
+                        "revenue_subhead_id" => $datum->revenue_subhead_id,
+//                        "total_assessment" => $total_assessment,
+//                        "total_payment" => $datum->total_payment,
+//                        "total_balance" => (double)$total_assessment - (double)$datum->total_payment
+                    ];
+                }
+                $responseData['data'] = $records;
+
+            }else{
+                $responseMessage = "No Data was found";
+            }
+
+        }catch (Throwable $exception){
+            $responseMessage = 'Error has occurred.';
+            $error = LogUtils::errorLog($exception);
+        }
+
+        $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
+        write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMdaAssessment'));
+        return $res;
+    }
+
+
 
 }
 

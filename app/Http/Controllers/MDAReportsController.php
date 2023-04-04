@@ -64,9 +64,14 @@ class MDAReportsController extends Controller
         return $this->service->showSingleMdaAssessment($request, $id);
     }
 
-    public function showSingleMdaAssessmentSubhead(Request $request, $id)
+    public function showSingleMdaAssessmentSubhead(Request $request, $mda_id, $mda_head_id)
     {
-        return $this->service->showSingleMdaAssessmentSubhead($request, $id);
+        return $this->service->showSingleMdaAssessmentSubhead($request, $mda_id, $mda_head_id);
+    }
+
+    public function showSingleMdaAssessmentSubheadTransactions(Request $request, $mda_id, $mda_head_id, $mda_subhead_id)
+    {
+        return $this->service->showSingleMdaAssessmentSubheadTransactions($request, $mda_id, $mda_head_id, $mda_subhead_id);
     }
 
 }
