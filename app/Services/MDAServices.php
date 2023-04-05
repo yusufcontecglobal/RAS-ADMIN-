@@ -1545,16 +1545,16 @@ class MDAServices {
                 ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
                 ->leftJoin('transactions as trans1', function ($join) use ($minDate,$maxDate,$mda_revenue_stream){
-                    $join->on('trans1.corporate_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join->on('trans1.corporate_id','=','corporates.id');
                     $join->on('trans1.revenue_stream','=',DB::raw($mda_revenue_stream));
-//                    $join->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(5)->format('Y-m-d H:i:s')."'"));
-//                    $join->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(5)->format('Y-m-d H:i:s')."'"));
                 })
                 ->leftJoin('transactions as trans2', function ($join2) use ($minDate,$maxDate,$mda_revenue_stream){
-                    $join2->on('trans2.individual_id','=','m_d_a_assessment_records.taxpayer_id');
+                    $join2->on('trans2.individual_id','=','individuals.id');
                     $join2->on('trans2.revenue_stream','=',DB::raw($mda_revenue_stream));
-//                    $join->on('trans2.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(5)->format('Y-m-d H:i:s')."'"));
-//                    $join->on('trans2.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join2->on('trans2.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join2->on('trans2.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(5)->format('Y-m-d H:i:s')."'"));
                 })
                 ->distinct()
                 ->select(
@@ -1689,6 +1689,7 @@ class MDAServices {
                     "revenue_types.revenue_type as revenueName",
                     "revenue_types.id as revenueTypeID",
                     "m_d_a_assessment_records.created_at as created_at",
+                    'm_d_a_types.mda_ref_no as mda_ref_no',
 
                 )
                 ->orderBy('m_d_a_item_mappings.created_at', 'desc');
@@ -1739,7 +1740,8 @@ class MDAServices {
                         "mda_name" => $assessment->mda_name,
                         "mda_id" => $assessment->mda_id,
                         "view_id" => $assessment->item_to_mda_mapping_id,
-                        "created_at"=>$assessment->created_at
+                        "created_at"=>$assessment->created_at,
+                        "mda_ref_no"=>$assessment->mda_ref_no
                     ];
 
                 }
@@ -1778,40 +1780,35 @@ class MDAServices {
         $taxpayerIdSearch = $request->taxpayer_id;
         $mda_revenue_stream = RevenueStream::MDAASSESSMENT;
         $query = [
-            'item_to_mda_mapping_id' => $id,
+            'm_d_a_item_mappings.id' => $id,
         ];
         $taxpayerIdSearch = $request->taxpayer_id;
         $taxpayerNameSearch = $request->taxpayer_name;
 
-        try {
-            $data = DB::table('m_d_a_assessment_records')->where($query);
-            if ($request->taxpayer_id){
-                $data->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
-            }
+        $date_filters = [];
+        $date_filters['date_from'] = Cache::get('collection_date_from');
+        $date_filters['date_to'] = Cache::get('collection_date_to');
 
-            if ($request->taxpayer_name) {
-                $data->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
-                    ->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
-//                    ->orWhere(function ($q) use ($taxpayerNameSearch, $id) {
-//                        $q->where('m_d_a_assessment_records.item_to_mda_mapping_id','=',$id);
-//                        $q->where('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
-//                        $q->orWhere('individuals.surname', 'LIKE', "%". $taxpayerNameSearch . "%");
-//                    });
-            }
-//                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
-//                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
-            $data->leftJoin('transactions as trans1', function ($join) use ($mda_revenue_stream){
-                    $join->on('trans1.corporate_id','=','m_d_a_assessment_records.taxpayer_id');
-                    $join->on('trans1.revenue_stream','=',DB::raw($mda_revenue_stream));
-                })
-                ->leftJoin('transactions as trans2', function ($join2) use ($mda_revenue_stream){
-                    $join2->on('trans2.individual_id','=','m_d_a_assessment_records.taxpayer_id');
-                    $join2->on('trans2.revenue_stream','=',DB::raw($mda_revenue_stream));
-                })
+        try {
+            $data = DB::table('m_d_a_item_mappings')->where($query)
+                ->leftJoin("m_d_a_assessment_records","m_d_a_assessment_records.item_to_mda_mapping_id","m_d_a_item_mappings.id")
                 ->leftJoin('revenue_types','revenue_types.id','m_d_a_assessment_records.revenue_type_id')
                 ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
+                ->leftJoin('transactions as trans1', function ($join) use ($mda_revenue_stream,$date_filters){
+                    $join->on('trans1.corporate_id','=','corporates.id');
+                    $join->on('trans1.revenue_stream','=',DB::raw($mda_revenue_stream));
+                    $join->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($date_filters['date_from'])->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($date_filters['date_to'])->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+
+                })
+                ->leftJoin('transactions as trans2', function ($join2) use ($mda_revenue_stream,$date_filters){
+                    $join2->on('trans2.individual_id','=','individuals.id');
+                    $join2->on('trans2.revenue_stream','=',DB::raw($mda_revenue_stream));
+                    $join2->on('trans1.created_at','>=',DB::raw("'".Carbon::parse($date_filters['date_from'])->subMinutes(5)->format('Y-m-d H:i:s')."'"));
+                    $join2->on('trans1.created_at','<=',DB::raw("'".Carbon::parse($date_filters['date_to'])->addMinutes(5)->format('Y-m-d H:i:s')."'"));
+                })
                 ->select(
                     'm_d_a_assessment_records.id',
                     'm_d_a_assessment_records.tax_base_amount as amount_assessed',
@@ -1840,10 +1837,22 @@ class MDAServices {
                 //     END
                 // ) AS transaction_date')
                 )
-                ->groupBy('m_d_a_assessment_records.id')
+//                ->groupBy('m_d_a_assessment_records.id')
                 ->orderBy('m_d_a_assessment_records.updated_at', 'desc');
 
-
+            if ($request->taxpayer_id){
+                $data->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
+            }
+            if ($request->taxpayer_name) {
+                $data->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
+                    ->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                    ->orWhere(function ($q) use ($taxpayerNameSearch, $id) {
+//                        $q->where('m_d_a_assessment_records.item_to_mda_mapping_id','=',$id);
+//                        $q->where('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                        $q->orWhere('individuals.surname', 'LIKE', "%". $taxpayerNameSearch . "%");
+//                    });
+            }
+//            $data->where("m_d_a_assessment_records.item_payment_status", "!=", 1);
 
                 if($data->count() > 0){
                     if($request->per_page){
@@ -1858,19 +1867,19 @@ class MDAServices {
                     $responseData = $data;
                     // return $data['data'];
                     foreach($data['data'] as $assessment){
-                        $tax_base_amount = $assessment->amount_assessed;
+                        $tax_base_amount = $assessment->amount_paid;
                         $igrAmount =0;
                         $collectorsAmount=0;
                         if($assessment->revenueTypeID == 1){
-                            $collectorsAmount = 0.1 * $tax_base_amount;
+                            $collectorsAmount = round(0.1 * $tax_base_amount, 2);
                             $igrAmount = $tax_base_amount - $collectorsAmount;
                         }if($assessment->revenueTypeID == 2){
                             $revolvingAmount = $tax_base_amount;
                         }
                         if($assessment->revenueTypeID == 3){
-                            $collectorsAmount = 0.1 * $assessment->tax_base_amount;
+                            $collectorsAmount = round(0.1 * $assessment->tax_base_amount, 2);
                             $remainingBalance = $tax_base_amount - $collectorsAmount;
-                            $igrBalance = 0.1 * $remainingBalance;
+                            $igrBalance = round(0.1 * $remainingBalance, 2);
                             $revolvingBalance = $remainingBalance - $igrBalance;
                             $igrAmount = $igrBalance;
                             $revolvingAmount = $revolvingBalance;
