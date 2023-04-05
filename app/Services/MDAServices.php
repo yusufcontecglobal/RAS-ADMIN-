@@ -1561,7 +1561,7 @@ class MDAServices {
                     'm_d_a_assessment_records.id',
                     DB::raw('m_d_a_assessment_records.mda_assessment_id AS mda_assessment_id'),
                     DB::raw('m_d_a_assessment_records.tax_base_amount AS amount_assessed'),
-                    DB::raw('m_d_a_assessment_records.transaction_amount AS amount_paid'),
+                    DB::raw('m_d_a_assessment_records.amount_paid AS amount_paid'),
                     'm_d_a_assessment_records.taxpayer_id',
                     'businesses.business_name',
                     'm_d_a_assessment_records.created_at',
@@ -1599,7 +1599,7 @@ class MDAServices {
             if ($request->taxpayer_name) {
                 $mda_records->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
                     ->orWhere(function ($q) use ($taxpayerNameSearch) {
-                        $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+                        $q->where('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
                         // use binding for raw queries
 //                        $q->orWhereRaw("? LIKE CONCAT(individuals.first_name, '%') OR ? LIKE CONCAT(individuals.surname, '%')")
 //                            ->setBindings([
@@ -1681,7 +1681,7 @@ class MDAServices {
                 ->leftJoin("m_d_a_types","m_d_a_types.id","m_d_a_item_mappings.mda_id")
                 ->distinct()
                 ->select(
-                    DB::raw("SUM(m_d_a_assessment_records.transaction_amount) as transaction_amount"),
+                    DB::raw("SUM(m_d_a_assessment_records.amount_paid) as transaction_amount"),
                     DB::raw("SUM(m_d_a_assessment_records.tax_base_amount) as tax_base_amount"),
                     "m_d_a_types.mda_name",
                     "m_d_a_item_mappings.mda_id",
@@ -1784,10 +1784,23 @@ class MDAServices {
         $taxpayerNameSearch = $request->taxpayer_name;
 
         try {
-            $data = DB::table('m_d_a_assessment_records')->where($query)
+            $data = DB::table('m_d_a_assessment_records')->where($query);
+            if ($request->taxpayer_id){
+                $data->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
+            }
+
+            if ($request->taxpayer_name) {
+                $data->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
+                    ->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                    ->orWhere(function ($q) use ($taxpayerNameSearch, $id) {
+//                        $q->where('m_d_a_assessment_records.item_to_mda_mapping_id','=',$id);
+//                        $q->where('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
+//                        $q->orWhere('individuals.surname', 'LIKE', "%". $taxpayerNameSearch . "%");
+//                    });
+            }
 //                ->leftJoin('transactions as trans1', 'trans1.corporate_id', 'm_d_a_assessment_records.taxpayer_id')
 //                ->leftJoin('transactions as trans2', 'trans2.individual_id', 'm_d_a_assessment_records.taxpayer_id')
-                ->leftJoin('transactions as trans1', function ($join) use ($mda_revenue_stream){
+            $data->leftJoin('transactions as trans1', function ($join) use ($mda_revenue_stream){
                     $join->on('trans1.corporate_id','=','m_d_a_assessment_records.taxpayer_id');
                     $join->on('trans1.revenue_stream','=',DB::raw($mda_revenue_stream));
                 })
@@ -1830,17 +1843,7 @@ class MDAServices {
                 ->groupBy('m_d_a_assessment_records.id')
                 ->orderBy('m_d_a_assessment_records.updated_at', 'desc');
 
-                if ($request->taxpayer_id){
-                    $data->where('m_d_a_assessment_records.taxpayer_id', 'LIKE', "%". $taxpayerIdSearch . "%");
-                }
 
-                if ($request->taxpayer_name) {
-                    $data->where('individuals.first_name', 'LIKE', "%" . $taxpayerNameSearch . "%")
-                        ->orWhere('individuals.surname', 'LIKE', "%". $taxpayerNameSearch . "%")
-                        ->orWhere(function ($q) use ($taxpayerNameSearch) {
-                            $q->orWhere('corporates.company_name', 'LIKE', "%" . $taxpayerNameSearch . "%");
-                        });
-                }
 
                 if($data->count() > 0){
                     if($request->per_page){
@@ -2302,7 +2305,8 @@ class MDAServices {
                 ->where($query);
 
 
-            $mda_records->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
+            $mda_records
+                ->leftJoin('m_d_a_computations', 'm_d_a_computations.id', '=', 'm_d_a_item_mappings.computation_id')
                 ->leftJoin('m_d_a_frequencies', 'm_d_a_frequencies.id', '=', 'm_d_a_item_mappings.frequency_id')
                 ->leftJoin('revenue_types', 'revenue_types.id', '=', 'm_d_a_item_mappings.revenue_type_id')
                 ->leftJoin('m_d_a_revenue_subhead_items', 'm_d_a_revenue_subhead_items.id', '=', 'm_d_a_item_mappings.subhead_item_id')
@@ -2317,7 +2321,7 @@ class MDAServices {
                 ->select(
                     'm_d_a_item_mappings.id',
                     'm_d_a_item_mappings.mda_id',
-//                    'm_d_a_item_mappings.computation_id',
+                    'm_d_a_item_mappings.computation_id',
 //                    'm_d_a_computations.mda_computation_name as mda_computation',
 //                    'm_d_a_item_mappings.percentage as percentage',
 //                    'm_d_a_frequencies.mda_frequency',
@@ -2328,6 +2332,7 @@ class MDAServices {
 //                    'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
                     'm_d_a_item_mappings.created_at',
                     'subhead_item.mda_revenue_subhead_item_name as item_name',
+                    'subhead_item.id as item_id',
                     DB::raw('m_d_a_item_mappings.tax_base_amount as total_assessment'),
                     DB::raw('m_d_a_item_mappings.tax_amount as total_payment'),
 //                    DB::raw('SUM(m_d_a_item_mappings.tax_base_amount) - SUM(m_d_a_item_mappings.tax_amount)) as total_balance'),
@@ -2390,7 +2395,7 @@ class MDAServices {
         return $res;
     }
 
-    public function showSingleMdaAssessmentSubheadTransactions(Request $request, $mda_id, $mda_head_id, $mda_subhead_id)
+    public function showSingleMdaAssessmentSubheadTransactions(Request $request, $mda_id, $mda_head_id, $mda_subhead_id, $item_id)
     {
         $responseData = null;
         $error = null;
@@ -2461,6 +2466,7 @@ class MDAServices {
                 ->leftJoin('m_d_a_revenue_heads', 'm_d_a_revenue_heads.id', '=', 'm_d_a_revenue_sub_heads.mda_revenue_head_id')
                 ->where('m_d_a_revenue_sub_heads.mda_revenue_head_id','!=', 'NULL')
                 ->where('m_d_a_revenue_sub_heads.id','=', DB::raw($mda_subhead_id))
+//                ->where('m_d_a_revenue_subhead_items.id','=', DB::raw($item_id))
                 ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
@@ -2491,7 +2497,7 @@ class MDAServices {
                     'm_d_a_revenue_heads.mda_revenue_name as revenue_head',
                     'm_d_a_assessment_records.id as assessment_id',
                     DB::raw('m_d_a_assessment_records.tax_base_amount AS amount_assessed'),
-                    DB::raw('m_d_a_assessment_records.transaction_amount AS amount_paid'),
+                    DB::raw('m_d_a_assessment_records.amount_paid AS amount_paid'),
                     'm_d_a_assessment_records.taxpayer_id',
                     'businesses.business_name',
                     'm_d_a_assessment_records.created_at',

@@ -185,7 +185,7 @@ Route::group([
             Route::post('/by-mda-assessment/head/detail/{id}', 'MDAReportsController@showSingleMdaAssessment');
             Route::post('/by-mda-assessment/subhead/detail/{mda_id}/{mda_head_id}', 'MDAReportsController@showSingleMdaAssessmentSubhead');
             Route::post('/by-mda-assessment/item/detail/{mda_id}/{mda_head_id}/{mda_subhead_id}', 'MDAReportsController@showSingleMdaAssessmentSubheadItems');
-            Route::post('/by-mda-assessment/transactions/{mda_id}/{mda_head_id}/{mda_subhead_id}', 'MDAReportsController@showSingleMdaAssessmentSubheadTransactions');
+            Route::post('/by-mda-assessment/transactions/{mda_id}/{mda_head_id}/{mda_subhead_id}/{item_id}', 'MDAReportsController@showSingleMdaAssessmentSubheadTransactions');
         });
     });
     // END: MDA Reports
