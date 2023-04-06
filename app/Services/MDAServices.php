@@ -1589,7 +1589,8 @@ class MDAServices {
                     WHEN trans2.individual_id is null THEN trans1.amount
                     END
                 ) AS transaction_amount'),
-                );
+                )
+                ->where('m_d_a_assessment_records.amount_paid', '>', 0);
 
 
             if ($request->taxpayer_id){
