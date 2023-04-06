@@ -1692,7 +1692,7 @@ class MDAServices {
                     'm_d_a_types.mda_ref_no as mda_ref_no',
 
                 )
-                ->orderBy('m_d_a_item_mappings.created_at', 'desc');
+                ->orderBy('m_d_a_assessment_records.created_at', 'desc');
             if ($request->date_from)
                 $data->whereBetween('m_d_a_assessment_records.created_at',[$request->date_from,$request->date_to]);
 
@@ -1960,6 +1960,7 @@ class MDAServices {
                 $mdas->where('m_d_a_types.mda_name', 'LIKE', "%" . $mdaNameSearch . "%");
 
                 $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
+                ->leftJoin('m_d_a_assessment_records','m_d_a_assessment_records.mda_assessment_id','m_d_a_assessments.mda_assessment_id')
                 ->select(
                     'm_d_a_assessments.mda_id as mda_id',
                     'm_d_a_assessments.mda_assessment_id',
@@ -1971,6 +1972,7 @@ class MDAServices {
                     DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
 
                 )
+                ->orderBy('m_d_a_assessment_records.created_at', 'desc')
                 ->groupBy('mda_id');
 
 
