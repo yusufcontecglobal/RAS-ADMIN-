@@ -1429,7 +1429,13 @@ class MDAServices {
         $status=false;
 
         if (!$request->date_to || Carbon::parse($request->date_to)->isFuture())
-            $request->date_to = Carbon::now();
+            $request->merge(['date_to' => Carbon::now()->format('Y-m-d H:i:s')]);
+        if (!$request->date_from)
+            $request->merge(['date_from' => Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s')]);
+        if (!is_null($request->date_from) && !is_null($request->date_to) && $request->date_from == $request->date_to){
+            $request->merge(['date_from' => Carbon::parse($request->date_from)->startOfDay()->format('Y-m-d H:i:s')]);
+            $request->merge(['date_to' => Carbon::parse($request->date_to)->endOfDay()->format('Y-m-d H:i:s')]);
+        }
 
         $responseData = [];
 
@@ -1445,33 +1451,30 @@ class MDAServices {
             $query = array_merge($query,['m_d_a_assessments.mda_id' => $request->mda_id]);
         }
 
-        // if ($request->filled('payment_status')){
-        //     $query = array_merge($query,['m_d_a_assessments.payment_status' => (int)$request->payment_status]);
-        // }
-
         try {
             $mdas = DB::table("m_d_a_assessments")->where($query);
-            if ($request->date_from){
-                $mdas->whereBetween('m_d_a_assessments.date_generated',[Carbon::parse($request->date_from)->subHour(),Carbon::parse($request->date_to)->addHours(12)]);
-                Cache::put('filter_date_from', $request->date_from, now()->addMinutes(3600));
-                Cache::put('filter_date_to', $request->date_to, now()->addMinutes(3600));
-            }else{
-                Cache::forget('filter_date_from');
-                Cache::forget('filter_date_to');
-            }
+            $date_filter_from = Carbon::parse($request->date_from)->format('Y-m-d H:i:s');
+            $date_filter_to = Carbon::parse($request->date_to)->endOfDay()->format('Y-m-d H:i:s');
+
+            $mdas->whereBetween('m_d_a_assessments.date_generated',[$request->date_from,Carbon::parse($request->date_to)->addHours(12)->format('Y-m-d H:i:s')]);
+            Cache::put('filter_date_from', $date_filter_from, 21600);
+            Cache::put('filter_date_to', $date_filter_to, 21600);
 
             $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->select(
-                        'm_d_a_assessments.mda_id as mda_id',
-                        'm_d_a_assessments.mda_assessment_id',
-                        'm_d_a_types.mda_ref_no',
-                        'm_d_a_types.mda_name',
-                        'm_d_a_assessments.date_generated',
-                        DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
-                        DB::raw('SUM(m_d_a_assessments.balance) AS total_balance'),
-                        DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
+                    'm_d_a_assessments.mda_id as mda_id',
+                    'm_d_a_assessments.mda_assessment_id',
+                    'm_d_a_types.mda_ref_no',
+                    'm_d_a_types.mda_name',
+                    'm_d_a_assessments.date_generated',
+                    DB::raw('SUM(m_d_a_assessments.amount_to_pay_as_tax) AS total_assessment'),
+                    DB::raw('SUM(m_d_a_assessments.balance) AS total_balance'),
+                    DB::raw('SUM(m_d_a_assessments.amount_paid) AS total_payment'),
                 )
-                ->groupBy('mda_id');
+                ->addSelect(DB::raw("'$date_filter_from' AS filter_date_from"))
+                ->addSelect(DB::raw("'$date_filter_to' AS filter_date_to"))
+                ->orderBy('m_d_a_assessments.created_at', 'desc')
+                ->groupBy('m_d_a_assessments.mda_id');
 
             if ($mdas->count() > 0){
                 $status = true;
@@ -1521,12 +1524,12 @@ class MDAServices {
 
         $date_filters = [];
         $date_filters['date_from'] = Cache::get('filter_date_from');
-        $date_filters['date_to'] = Cache::get('filter_date_to');
+        $date_filters['date_to'] = Carbon::parse(Cache::get('filter_date_to'))->format('Y-m-d H:i:s');
 
         try {
             $mda_assessments = DB::table("m_d_a_assessments")->where($query);
             if ($date_filters['date_from']){
-                $mda_assessments->whereBetween('m_d_a_assessments.date_generated',[Carbon::parse($date_filters['date_from'])->subHour(),Carbon::parse($date_filters['date_to'])->addHours(12)]);
+                $mda_assessments->whereBetween('m_d_a_assessments.date_generated',[$date_filters['date_from'],$date_filters['date_to']]);
             }
             $mda_assessment_ids = $mda_assessments->distinct()->pluck('mda_assessment_id');
             $mda_assessment_dates = $mda_assessments->pluck('date_generated');
@@ -1541,6 +1544,7 @@ class MDAServices {
             }
             $mda_records = DB::table('m_d_a_assessment_records')
                 ->whereIn('mda_assessment_id',$mda_assessment_ids)
+                ->whereBetween('m_d_a_assessment_records.created_at',[$date_filters['date_from'],$date_filters['date_to']])
                 ->leftJoin('individuals', 'individuals.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('corporates', 'corporates.taxpayer_id', '=', 'm_d_a_assessment_records.taxpayer_id')
                 ->leftJoin('businesses', 'businesses.id', '=', 'm_d_a_assessment_records.business_id')
@@ -1556,7 +1560,6 @@ class MDAServices {
                     $join2->on('trans2.created_at','>=',DB::raw("'".Carbon::parse($minDate)->subMinutes(5)->format('Y-m-d H:i:s')."'"));
                     $join2->on('trans2.created_at','<=',DB::raw("'".Carbon::parse($maxDate)->addMinutes(5)->format('Y-m-d H:i:s')."'"));
                 })
-                ->distinct()
                 ->select(
                     'm_d_a_assessment_records.id',
                     DB::raw('m_d_a_assessment_records.mda_assessment_id AS mda_assessment_id'),
@@ -1672,14 +1675,15 @@ class MDAServices {
 
         $mdaNameSearch = $request->mda_name;
 
-        if (!$request->date_to || Carbon::parse($request->date_to)->isFuture()){
-            $request->date_to = Carbon::now();
-            Cache::put('collection_date_from', $request->date_from, now()->addMinutes(3600));
-            Cache::put('collection_date_to', $request->date_to, now()->addMinutes(3600));
-        }else{
-            Cache::forget('collection_date_from');
-            Cache::forget('collection_date_to');
+        if (!$request->date_to || Carbon::parse($request->date_to)->isFuture())
+            $request->merge(['date_to' => Carbon::now()->format('Y-m-d H:i:s')]);
+        if (!$request->date_from)
+            $request->merge(['date_from' => Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s')]);
+        if (!is_null($request->date_from) && !is_null($request->date_to) && $request->date_from == $request->date_to){
+            $request->merge(['date_from' => Carbon::parse($request->date_from)->startOfDay()->format('Y-m-d H:i:s')]);
+            $request->merge(['date_to' => Carbon::parse($request->date_to)->endOfDay()->format('Y-m-d H:i:s')]);
         }
+
 
 
         $query = [];
@@ -1688,11 +1692,12 @@ class MDAServices {
         }
 
         try {
+            $date_filter_from = Carbon::parse($request->date_from)->format('Y-m-d H:i:s');
+            $date_filter_to = Carbon::parse($request->date_to)->endOfDay()->format('Y-m-d H:i:s');
             $data = DB::table("m_d_a_item_mappings")->where($query)
                 ->leftJoin("m_d_a_assessment_records","m_d_a_assessment_records.item_to_mda_mapping_id","m_d_a_item_mappings.id")
                 ->leftJoin("revenue_types","revenue_types.id","m_d_a_assessment_records.revenue_type_id")
                 ->leftJoin("m_d_a_types","m_d_a_types.id","m_d_a_item_mappings.mda_id")
-                ->distinct()
                 ->select(
                     DB::raw("SUM(m_d_a_assessment_records.amount_paid) as transaction_amount"),
                     DB::raw("SUM(m_d_a_assessment_records.tax_base_amount) as tax_base_amount"),
@@ -1705,15 +1710,17 @@ class MDAServices {
                     'm_d_a_types.mda_ref_no as mda_ref_no',
 
                 )
+                ->addSelect(DB::raw("'$date_filter_from' AS filter_date_from"))
+                ->addSelect(DB::raw("'$date_filter_to' AS filter_date_to"))
+                ->groupBy("m_d_a_item_mappings.mda_id")
                 ->orderBy('m_d_a_assessment_records.created_at', 'desc');
-            if ($request->date_from)
-                $data->whereBetween('m_d_a_assessment_records.created_at',[Carbon::parse($request->date_from)->subHours(12),Carbon::parse($request->date_to)->addHours(12)]);
+            $data->whereBetween('m_d_a_assessment_records.created_at',[$request->date_from,Carbon::parse($request->date_to)->addHours(12)->format('Y-m-d H:i:s')]);
+            Cache::put('collection_date_from', $date_filter_from, 21600);
+            Cache::put('collection_date_to', $date_filter_to, 21600);
 
             if ($request->mda_name) {
                 $data->where('m_d_a_types.mda_name', 'LIKE', "%" . $mdaNameSearch . "%");
             }
-            $data->groupBy("m_d_a_assessment_records.item_to_mda_mapping_id");
-
             if($data->count()){
                 if($request->per_page){
                     $data = $data->paginate((int)$request->per_page);
@@ -1745,16 +1752,18 @@ class MDAServices {
                     }
 
                     $assessmentData[] = [
+                        "mda_name" => $assessment->mda_name,
+                        "mda_id" => $assessment->mda_id,
+                        "mda_ref_no"=>$assessment->mda_ref_no,
                         "revenueType" => $assessment->revenueName,
+                        "totalTransaction" => $collectorsAmount + $igrAmount + $revolvingAmount,
                         "IRG" => $igrAmount,
                         "collector" => $collectorsAmount,
                         "revolving" => $revolvingAmount,
-                        "totalTransaction" => $collectorsAmount + $igrAmount + $revolvingAmount,
-                        "mda_name" => $assessment->mda_name,
-                        "mda_id" => $assessment->mda_id,
                         "view_id" => $assessment->item_to_mda_mapping_id,
                         "created_at"=>$assessment->created_at,
-                        "mda_ref_no"=>$assessment->mda_ref_no
+                        "filter_date_from"=>$assessment->filter_date_from,
+                        "filter_date_to"=>$assessment->filter_date_to,
                     ];
 
                 }
@@ -1845,7 +1854,7 @@ class MDAServices {
                 ) AS transaction_id'),
                 )
 //                ->groupBy('m_d_a_assessment_records.id')
-                    ->where('m_d_a_assessment_records.amount_paid', '>', 0)
+                ->where('m_d_a_assessment_records.amount_paid', '>', 0)
                 ->orderBy('m_d_a_assessment_records.updated_at', 'desc');
 
             if ($request->taxpayer_id){
@@ -1870,56 +1879,56 @@ class MDAServices {
             }
 //            $data->where("m_d_a_assessment_records.item_payment_status", "!=", 1);
 
-                if($data->count() > 0){
-                    if($request->per_page){
-                        $data = $data->paginate((int)$request->per_page);
-                    }else {
-                        $data = $data->paginate(10);
-                    }
-                    $status = true;
-                    $responseMessage = "Query Ok";
-                    $revolvingAmount = 0;
-                    $data = collect($data)->toArray();
-                    $responseData = $data;
-                    // return $data['data'];
-                    foreach($data['data'] as $assessment){
-                        $tax_base_amount = $assessment->amount_paid;
-                        $igrAmount =0;
-                        $collectorsAmount=0;
-                        if($assessment->revenueTypeID == 1){
-                            $collectorsAmount = round(0.1 * $tax_base_amount, 2);
-                            $igrAmount = $tax_base_amount - $collectorsAmount;
-                        }if($assessment->revenueTypeID == 2){
-                            $revolvingAmount = $tax_base_amount;
-                        }
-                        if($assessment->revenueTypeID == 3){
-                            $collectorsAmount = round(0.1 * $assessment->tax_base_amount, 2);
-                            $remainingBalance = $tax_base_amount - $collectorsAmount;
-                            $igrBalance = round(0.1 * $remainingBalance, 2);
-                            $revolvingBalance = $remainingBalance - $igrBalance;
-                            $igrAmount = $igrBalance;
-                            $revolvingAmount = $revolvingBalance;
-                        }
-
-                        $assessmentData[] = [
-                            "revenueType" => $assessment->revenueName,
-                            "payer_id" => $assessment->taxpayer_id,
-                            "payer_name" => $assessment->taxpayer_name,
-                            "amount_paid" => $assessment->amount_paid,
-                            "IRG" => $igrAmount,
-                            "collector" => $collectorsAmount,
-                            "revolving" => $revolvingAmount,
-                            "total_transaction" => $collectorsAmount + $igrAmount + $revolvingAmount,
-                            // "transaction_id" => $assessment->transaction_id,
-                            "transaction_date" => $assessment->transaction_date
-                        ];
-
-                    }
-
-                    $responseData['data'] = $assessmentData;
-                }else{
-                    $responseMessage = "No Data was found";
+            if($data->count() > 0){
+                if($request->per_page){
+                    $data = $data->paginate((int)$request->per_page);
+                }else {
+                    $data = $data->paginate(10);
                 }
+                $status = true;
+                $responseMessage = "Query Ok";
+                $revolvingAmount = 0;
+                $data = collect($data)->toArray();
+                $responseData = $data;
+                // return $data['data'];
+                foreach($data['data'] as $assessment){
+                    $tax_base_amount = $assessment->amount_paid;
+                    $igrAmount =0;
+                    $collectorsAmount=0;
+                    if($assessment->revenueTypeID == 1){
+                        $collectorsAmount = round(0.1 * $tax_base_amount, 2);
+                        $igrAmount = $tax_base_amount - $collectorsAmount;
+                    }if($assessment->revenueTypeID == 2){
+                        $revolvingAmount = $tax_base_amount;
+                    }
+                    if($assessment->revenueTypeID == 3){
+                        $collectorsAmount = round(0.1 * $assessment->tax_base_amount, 2);
+                        $remainingBalance = $tax_base_amount - $collectorsAmount;
+                        $igrBalance = round(0.1 * $remainingBalance, 2);
+                        $revolvingBalance = $remainingBalance - $igrBalance;
+                        $igrAmount = $igrBalance;
+                        $revolvingAmount = $revolvingBalance;
+                    }
+
+                    $assessmentData[] = [
+                        "revenueType" => $assessment->revenueName,
+                        "payer_id" => $assessment->taxpayer_id,
+                        "payer_name" => $assessment->taxpayer_name,
+                        "amount_paid" => $assessment->amount_paid,
+                        "IRG" => $igrAmount,
+                        "collector" => $collectorsAmount,
+                        "revolving" => $revolvingAmount,
+                        "total_transaction" => $collectorsAmount + $igrAmount + $revolvingAmount,
+                        // "transaction_id" => $assessment->transaction_id,
+                        "transaction_date" => $assessment->transaction_date
+                    ];
+
+                }
+
+                $responseData['data'] = $assessmentData;
+            }else{
+                $responseMessage = "No Data was found";
+            }
 
 
         }catch(Throwable $exception){
@@ -1974,7 +1983,7 @@ class MDAServices {
             if ($request->mda_name)
                 $mdas->where('m_d_a_types.mda_name', 'LIKE', "%" . $mdaNameSearch . "%");
 
-                $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
+            $mdas->leftJoin('m_d_a_types','m_d_a_types.id','m_d_a_assessments.mda_id')
                 ->leftJoin('m_d_a_assessment_records','m_d_a_assessment_records.mda_assessment_id','m_d_a_assessments.mda_assessment_id')
                 ->select(
                     'm_d_a_assessments.mda_id as mda_id_old',
@@ -2108,7 +2117,7 @@ class MDAServices {
                 ->where('m_d_a_assessments.amount_paid', '>', 0)
                 ->orderBy('m_d_a_assessment_records.created_at', 'desc');
 
-           $mda_records = $mdas;
+            $mda_records = $mdas;
 
             if ($request->revenue_subhead)
                 $mda_records->where('m_d_a_revenue_heads.mda_revenue_name', 'LIKE', "%" . $revenueHeadNameSearch . "%");
@@ -2650,6 +2659,7 @@ class MDAServices {
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@showSingleMdaAssessmentSubheadTransactions'));
         return $res;
     }
+
 
 
 
