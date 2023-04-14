@@ -1357,7 +1357,7 @@ class MDAServices {
      */
     public function reportIndex(Request $request)
     {
-        $responseData=null;
+        $responseData=[];
         $responseMessage='Success';
         $error =null;
         $status=true;
@@ -1366,7 +1366,20 @@ class MDAServices {
             ['id'=>1, 'label'=>'Assessment Collection & Distribution', 'url'=>'/assessmentcollection'],
             ['id'=>2, 'label'=>'Report by MDA Assessment', 'url'=>'/mdaassessmentreports'],
         ];
-        $responseData = $options;
+        if (!$request->date_to || Carbon::parse($request->date_to)->isFuture())
+            $request->merge(['date_to' => Carbon::now()->format('Y-m-d H:i:s')]);
+        if (!$request->date_from)
+            $request->merge(['date_from' => Carbon::now()->subDays(7)->startOfDay()->format('Y-m-d H:i:s')]);
+        if (!is_null($request->date_from) && !is_null($request->date_to) && $request->date_from == $request->date_to){
+            $request->merge(['date_from' => Carbon::parse($request->date_from)->startOfDay()->format('Y-m-d H:i:s')]);
+            $request->merge(['date_to' => Carbon::parse($request->date_to)->endOfDay()->format('Y-m-d H:i:s')]);
+        }
+        $date_filters = [
+            'date_from' => $request->date_from,
+            'date_to' => $request->date_to,
+        ];
+        $responseData['links'] = $options;
+        $responseData['default_date_filters'] = $date_filters;
 
         $res = AppHttpUtils::responseStructure($responseMessage, $status, $responseData);
         write_log(LogUtils::getLogData($request, $error ? $error : $res, 'MDAReportsController@index'));
