@@ -1749,20 +1749,21 @@ class MDAServices {
                 $responseData = $data;
                 foreach($data['data'] as $assessment){
                     $tax_base_amount = $assessment->tax_base_amount;
+                    $totalAmountPaid = $assessment->transaction_amount;
                     $igrAmount =0;
                     $collectorsAmount=0;
                     $amountPaid = 0;
                     if($assessment->revenueTypeID == 1){
-                        $collectorsAmount = 0.1 * $tax_base_amount;
-                        $igrAmount = $tax_base_amount - $collectorsAmount;
+                        $collectorsAmount = 0.1 * $totalAmountPaid;
+                        $igrAmount = $totalAmountPaid - $collectorsAmount;
                         $amountPaid += $assessment->transaction_amount;
                     }if($assessment->revenueTypeID == 2){
-                        $revolvingAmount += $tax_base_amount;
+                        $revolvingAmount += $totalAmountPaid;
                         $amountPaid += $assessment->transaction_amount;
                     }
                     if($assessment->revenueTypeID == 3){
                         $collectorsAmount = 0.1 * $assessment->tax_base_amount;
-                        $remainingBalance = $tax_base_amount - $collectorsAmount;
+                        $remainingBalance = $totalAmountPaid - $collectorsAmount;
                         $igrBalance = 0.1 * $remainingBalance;
                         $revolvingBalance = $remainingBalance - $igrBalance;
                         $igrAmount = $igrBalance;
