@@ -2534,17 +2534,11 @@ class MDAServices {
             if ($request->filled('taxpayer_name')){
                 $taxpayerNameSearch = $request->taxpayer_name;
             }
-            $date_range['from'] = Cache::get('filter_mdaa_date_from')??null;
-            $date_range['to'] = Cache::get('filter_mdaa_date_to')??null;
-            if ($date_range['to']){
-                $date_range['to'] = Carbon::parse($date_range['to'])->addHour()->format('Y-m-d');
-                $date_range['from'] = Carbon::parse($date_range['from'])->subHour()->format('Y-m-d');
-            }
+            $date_range['from'] = Cache::get('filter_mdaa_date_from');
+            $date_range['to'] = Cache::get('filter_mdaa_date_to');
 
             $mda_assessments = DB::table("m_d_a_assessments")->where($query);
-            if ($date_range['from']){
-                $mda_assessments->whereBetween('m_d_a_assessments.date_generated',[$date_range['from'] ,$date_range['to']]);
-            }
+
             $mda_assessment_ids = $mda_assessments->distinct()->pluck('mda_assessment_id');
             $mda_assessment_dates = $mda_assessments->pluck('date_generated');
 
@@ -2577,7 +2571,7 @@ class MDAServices {
                     $join2->on('trans2.created_at','>=',DB::raw("'".$date_range['from']."'"));
                     $join2->on('trans2.created_at','<=',DB::raw("'".$date_range['to']."'"));
                 })
-                ->distinct()
+                ->whereBetween('m_d_a_assessment_records.created_at',[$date_range['from'] ,$date_range['to']])
                 ->select(
                     'm_d_a_item_mappings.id',
                     'm_d_a_item_mappings.mda_id',
