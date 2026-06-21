@@ -56,6 +56,8 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
+        Passport::loadKeysFrom(str_replace('\\', '/', storage_path()));
+
         // for API auth
         Passport::routes();
         Passport::personalAccessTokensExpireIn(Carbon::now()->addMinutes(config('const.personal_token_expires_in')));

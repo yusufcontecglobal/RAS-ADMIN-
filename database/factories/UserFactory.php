@@ -43,9 +43,9 @@ $factory->define(User::class, function (Faker $faker) {
     $taxOfficeId = $faker->randomElement($taxOfficeIds);
 
     return [
-        'active' => 0,
+        'active' => 1,
         'tax_office_id' => $taxOfficeId,
-        'changed_default_password' => 0,
+        'changed_default_password' => 1,
         'taxpayer_type_id' => $taxPayerId,
         'name' => $faker->name,
         'phone' => $faker->phoneNumber,

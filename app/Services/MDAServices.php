@@ -321,6 +321,7 @@ class MDAServices {
         $request->validate([
             'per_page'=>['nullable','integer'],
             'taxpayer_id' => ['nullable','string'],
+            'mda_name' => ['nullable','string'],
         ]);
         // for filtering the queries
         $colEqualsData = $request->validate([
@@ -368,6 +369,10 @@ class MDAServices {
                 ) AS taxpayer_name')
 
             )->orderBy('created_at','desc');
+
+            if($request->filled('mda_name')){
+                $mdaAssessmetns->where('m_d_a_types.mda_name', 'LIKE', '%' . $request->mda_name . '%');
+            }
 
             if($mdaAssessmetns->count() > 0){
                 $status=true;

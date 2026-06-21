@@ -67,57 +67,65 @@ class RegisteredUserOtpController extends Controller
                     $previousRecord->save();
                 }
 
-                $sendEmail = EmailUtils::sendEmail(
-                    config('mail.from.address'),
-                    $request->email,
-                    'otp',
-                    [
-                        'otp' => $otp,
-                        'name' => $recipientName,
-                        'link_notification_options' =>  url(config('const.appHomeUrl')),
-                        'link_unsubscribe' =>  url(config('const.appHomeUrl')),
-                        'image_1' => 'images/email/logo.jpg',
-                        'image_2' => 'images/email/banner.jpg',
-                    ]
-                );
+                $sendEmail = null;
+                $sendSMS = null;
 
-                //Send SMS
-                $sendSMS = SmsUtils::sendSms($recipientPhone, 'login_otp_notification', [
-                    'otp' => $otp,
-                    'url' => url(config('const.appHomeUrl')),
-                ]);
+                try {
+                    $sendEmail = EmailUtils::sendEmail(
+                        config('mail.from.address'),
+                        $request->email,
+                        'otp',
+                        [
+                            'otp' => $otp,
+                            'name' => $recipientName,
+                            'link_notification_options' =>  url(config('const.appHomeUrl')),
+                            'link_unsubscribe' =>  url(config('const.appHomeUrl')),
+                            'image_1' => 'images/email/logo.jpg',
+                            'image_2' => 'images/email/banner.jpg',
+                        ]
+                    );
+                } catch (Throwable $e) {
+                    $error = trim($error . ' ' . $e->getMessage());
+                }
+
+                // Send SMS
+                try {
+                    $sendSMS = SmsUtils::sendSms($recipientPhone, 'login_otp_notification', [
+                        'otp' => $otp,
+                        'url' => url(config('const.appHomeUrl')),
+                    ]);
+                } catch (Throwable $e) {
+                    $error = trim($error . ' ' . $e->getMessage());
+                }
+
+                // OTP is saved in DB — treat as success regardless of email/SMS delivery
+                $response["status"]   = true;
+                $response["message"]  = 'OTP generated successfully.';
+
+                if (env('IS_OTP_DISPLAY', false)) {
+                    // Return the OTP in the response for development/testing environments
+                    $response["response"] = ["status" => 'OK', "otp" => $otp];
+                } else {
+                    $response["response"] = ["status" => 'OK'];
+                }
 
                 if (!$sendEmail || !$sendEmail['status']) {
-                    $response["message"] = 'OTP generated. Failed to send email.';
+                    $response["message"] .= ' Failed to send email.';
                     if (isset($sendEmail['message'])) {
                         $error = $sendEmail['message'];
                     }
                 } else {
-                    $response["status"]   = true;
-
-                    if (env('IS_OTP_DISPLAY', true)) {
-                    } else {
-                        $response["response"] = "****";
-                    }
-                    $response["message"]  = 'OTP sent, please check your email';
-                    $response["response"] = ["status" => 'OK'];
+                    $response["message"] .= ' OTP sent to your email.';
                 }
 
                 //SMS status
                 if (!$sendSMS || !$sendSMS['status']) {
-                    $response["message"] .= ' OTP generated. Failed to send SMS.';
+                    $response["message"] .= ' Failed to send SMS.';
                     if (isset($sendSMS['message'])) {
-                        $error = ' ' . $sendSMS['message'];
+                        $error .= ' ' . $sendSMS['message'];
                     }
                 } else {
-                    $response["status"]   = true;
-
-                    if (env('IS_OTP_DISPLAY', true)) {
-                    } else {
-                        $response["response"] = "****";
-                    }
-                    $response["message"]  .= ' OTP sent, please check your phone';
-                    $response["response"] = ["status" => 'OK'];
+                    $response["message"] .= ' OTP sent to your phone.';
                 }
             } else {
                 $response["message"] = "Email not found";

@@ -41,7 +41,7 @@ return [
 
     // throttling
     'authMaxAttempt' => env('AUTH_MAX_ATTEMPT', 3),
-    'authThrottleTimeMin' => env('AUTH_THROTTLE_TIME_MIN', Carbon::now()->addHours(2)),
+    'authThrottleTimeMin' => env('AUTH_THROTTLE_TIME_MIN', 120),
 
 
 

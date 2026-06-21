@@ -1,9 +1,8 @@
 <?php
 
-use FontLib\Table\Type\name;
-
 namespace App\Services;
 
+use FontLib\Table\Type\name;
 use App\Models\Invoice;
 use App\Models\SmsTemplate;
 use App\Services\TokenGenerator;
