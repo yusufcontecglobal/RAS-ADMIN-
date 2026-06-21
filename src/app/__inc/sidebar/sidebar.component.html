@@ -1,0 +1,3317 @@
+<!--  This Menu For SUPER ADMIN Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isSuperAdmin">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingTaxPayers">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseTaxPayers" aria-expanded="false" aria-controls="collapseTaxPayers">
+              <i class="nav-icon fab fa-cc-diners-club">&nbsp;&nbsp;</i>
+              <p>Tax Payers</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseTaxPayers" class="collapse pl-4" aria-labelledby="headingTaxPayers" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/corporates']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Corporates</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/individuals']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Individuals</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-city">&nbsp;&nbsp;</i>
+              <p>Assets</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets" class="collapse pl-4" aria-labelledby="headingAssets" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/businesses']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Businesses</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/buildings']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Buildings</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/lands']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Lands</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/vehicles']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Vehicles</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a style="display: flex" class="pl-4 collapsed nav-link pr-5 pointer" data-toggle="collapse"
+              data-target="#collapseRemittance-revenue" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon fas fa-align-right">&nbsp;&nbsp;</i>
+              <p>Revenue Stream</p>
+              <i class="fas fa-angle-left right float-right mr-1">&nbsp;</i>
+            </a>
+          </div>
+
+          <div id="collapseRemittance-revenue" class="collapse" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>PAYE</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingRemittance">
+            <a class="pl-4 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseRemittance" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon far fa-calendar-alt">&nbsp;&nbsp;</i>
+              <p>Monthly Remittance</p>
+              <i class="fas fa-angle-left right"></i>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseRemittance" class="collapse pl-4" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/assessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Assessments</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAnnualReturn">
+            <a class="pl-4 collapsed nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAnnualReturn" aria-expanded="false" aria-controls="collapseAnnualReturn">
+              <i class="nav-icon fas fa-exchange-alt">&nbsp;&nbsp;</i>
+              <p>
+                Form H1 <span class="small-text-2">(Annual Return)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseAnnualReturn" class="collapse pl-4" aria-labelledby="headingAnnualReturn"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H1</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Reassessments</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessmentappeals']" [routerLinkActive]="['active']" class="nav-link">
+                 <p>Objections</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="">
+            <a class="pl-4 collapsed nav-link" style="cursor: pointer" data-toggle="collapse" data-target="#collapseOne"
+              aria-expanded="false" aria-controls="collapseOne">
+              <i class="nav-icon far fa-chart-bar">&nbsp;&nbsp;</i>
+              <p>
+                Form H3
+                <span class="small-text-2">(Annual Projections)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseOne" class="collapse pl-4" aria-labelledby="headingOne" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/approvedprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Projection</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>DIRECT ASSESSMENT</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/individualassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/individualappeals']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">MOTOR VEHICLE ADMINISTRATION</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/vioapprovals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>VIO Approvals</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Generate Documents</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>WITHHOLDING TAX</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/whtassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/whtobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>STAMP DUTY</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/stampassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/stampobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>CAPITAL GAIN TAX</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/capitalgainassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/capitalgainobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>LAND USE CHARGE</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/landchargeassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/landchargeobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>BUSINESS PREMISES</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text pl-4"><strong>TELECOM</strong></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/telecom-assessments']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item ml-2">
+          <a [routerLink]="['/telecom-asset-values']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Asset Value</p>
+          </a>
+        </li>
+
+
+
+
+  </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMDA">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMDA"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MDA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMDA" class="collapse pl-4" aria-labelledby="headingMDA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/statemdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>State MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/statesupervisorymdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Supervisory MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/revenuecharts']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Revenue Charts</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/linkmdastorevenue']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Link/Add MDAs to Revenue</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Assessments & Fees</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mda-reports']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Reports</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMVA">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMVA"
+        aria-expanded="false" aria-controls="collapseMVA">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MVA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMVA" class="collapse pl-4" aria-labelledby="headingMVA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon pr-1 fas fa-users">&nbsp;&nbsp;</i>
+        <p>User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/adduser']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-plus"></i> -->
+            <p>Add New user</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/adminusers']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-users"></i> -->
+            <p>Admin Users</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/activitylog']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-clipboard-list"></i> -->
+            <p>Users Activities</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/viewreports']" [routerLinkActive]="['active']" class="nav-link ml-1">
+      <i class="nav-icon pr-1 fas fa-file-alt"></i>
+      <p>Reports</p>
+    </a>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTCC">
+      <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTCC"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon pr-1 fas fa-users">&nbsp;&nbsp;</i>
+        <p>Tax Clearance Certificate</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTCC" class="collapse pl-4" aria-labelledby="headingTCC" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapproved']" [routerLinkActive]="['active']" class="nav-link">
+
+            <p>TCC Approved</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificatedeclined']" [routerLinkActive]="['active']" class="nav-link">
+
+            <p class="">TCC Declined</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link ml-1">
+      <i class="nav-icon fas fa-sign-out-alt"></i>
+      <p>Logout</p>
+    </a>
+  </li>
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!--  This Menu For MANAGER Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isManager">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingTaxPayers">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseTaxPayers" aria-expanded="false" aria-controls="collapseTaxPayers">
+              <i class="nav-icon fab fa-cc-diners-club">&nbsp;&nbsp;</i>
+              <p>Tax Payers</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseTaxPayers" class="collapse pl-4" aria-labelledby="headingTaxPayers" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/corporates']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Corporates</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/individuals']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Individuals</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-city">&nbsp;&nbsp;</i>
+              <p>Assets</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets" class="collapse pl-4" aria-labelledby="headingAssets" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/businesses']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Businesses</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/buildings']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Buildings</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/lands']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Lands</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/vehicles']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Vehicles</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets-revenue2" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-align-right">&nbsp;&nbsp;</i>
+              <p>Revenue Stream</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets-revenue2" class="collapse pl-4" aria-labelledby="headingAssets"
+            data-parent="#accordion">
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">PAYE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingRemittance">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseRemittance" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon far fa-calendar-alt">&nbsp;&nbsp;</i>
+              <p>Monthly Remittance</p>
+              <i class="fas fa-angle-left right"></i>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseRemittance" class="collapse pl-4" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/schedules']" [routerLinkActive]="['active']" class="nav-link">
+                 <p>Schedules</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/assessments']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Assessments</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAnnualReturn">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAnnualReturn" aria-expanded="false" aria-controls="collapseAnnualReturn">
+              <i class="nav-icon fas fa-exchange-alt">&nbsp;&nbsp;</i>
+              <p>
+                Form H1 <span class="small-text-2">(Annual Return)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseAnnualReturn" class="collapse pl-4" aria-labelledby="headingAnnualReturn"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnschedules']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Form H1 Schedules</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H1</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Reassessments</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessmentappeals']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Objections</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="">
+            <a class="pl-0 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+              <i class="nav-icon far fa-chart-bar">&nbsp;&nbsp;</i>
+              <p>
+                Form H3
+                <span class="small-text-2">(Annual Projections)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseOne" class="collapse pl-4" aria-labelledby="headingOne" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/pendingprojection']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Pending Form H3</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/approvedprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H3</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">DIRECT ASSESSMENT</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualschedules']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-clipboard-list mr-2"></i>
+            <p>Schedules</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualappeals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">WITHHOLDING TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatewhtassessment']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+  </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMDA">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMDA"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MDA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMDA" class="collapse pl-4" aria-labelledby="headingMDA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/statemdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>State MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/statesupervisorymdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Supervisory MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/revenuecharts']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Revenue Charts</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/linkmdastorevenue']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Link/Add MDAs to Revenue</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Assessments & Fees</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Objections</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+   <li id="accordion" class="">
+    <div class="nav-item" id="headingMVA">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMVA"
+        aria-expanded="false" aria-controls="collapseMVA">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MVA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMVA" class="collapse pl-4" aria-labelledby="headingMVA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Generate Documents</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+
+  <li class="nav-item">
+    <a class="collapsed pr-5 mt-2 mb-2 nav-link" style="cursor: pointer" [routerLink]="['/remindermanagement']"
+      [routerLinkActive]="['active']">
+      <i class="nav-icon fas fa-bell">&nbsp;&nbsp;</i>
+      <p>Reminder Management</p>
+    </a>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p class="pl-2">User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/adduser']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-plus"></i> -->
+            <p>Add New user</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/adminusers']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-users"></i> -->
+            <p>Admin Users</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/activitylog']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-clipboard-list"></i> -->
+            <p>Users Activities</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/viewreports']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon pr-2 fas fa-file-alt"></i>
+      <p>Reports</p>
+    </a>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTCC">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTCC"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon pr-1 fas fa-users">&nbsp;&nbsp;</i>
+        <p>Tax Clearance Certificate</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTCC" class="collapse pl-4" aria-labelledby="headingTCC" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateawaitingapproval']" [routerLinkActive]="['active']"
+            class="nav-link">
+            <p>TCC Awaiting Approval</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapproved']" [routerLinkActive]="['active']" class="nav-link">
+            <p>TCC Approved</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificatedeclined']" [routerLinkActive]="['active']" class="nav-link">
+             <p class="">TCC Declined</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon fas fa-sign-out-alt"></i>
+      <p>Logout</p>
+    </a>
+  </li>
+  <!-- <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link ml-1">
+      <i class="nav-icon fas fa-sign-out-alt"></i>
+      <p>Logout</p>
+    </a>
+  </li> -->
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!--  This Menu For EDITOR Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isEditor">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingTaxPayers">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseTaxPayers" aria-expanded="false" aria-controls="collapseTaxPayers">
+              <i class="nav-icon fab fa-cc-diners-club">&nbsp;&nbsp;</i>
+              <p>Tax Payers</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseTaxPayers" class="collapse pl-4" aria-labelledby="headingTaxPayers" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/corporates']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Corporates</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/individuals']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Individuals</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-city">&nbsp;&nbsp;</i>
+              <p>Assets</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets" class="collapse pl-4" aria-labelledby="headingAssets" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/businesses']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Businesses</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/buildings']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Buildings</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/lands']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Lands</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/vehicles']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Vehicles</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets-revenue3" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-align-right">&nbsp;&nbsp;</i>
+
+              <p>Revenue Stream</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets-revenue3" class="collapse pl-4" aria-labelledby="headingAssets"
+            data-parent="#accordion">
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">PAYE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingRemittance">
+            <a class="pl-0 collapsed nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseRemittance" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon far fa-calendar-alt">&nbsp;&nbsp;</i>
+              <p>Monthly Remittance</p>
+              <i class="fas fa-angle-left right"></i>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseRemittance" class="collapse pl-4" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/addemployee']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Add Employee</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/employeeschedule']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Employees</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/schedules']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Schedules</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/assessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Assessments</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAnnualReturn">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAnnualReturn" aria-expanded="false" aria-controls="collapseAnnualReturn">
+              <i class="nav-icon fas fa-exchange-alt">&nbsp;&nbsp;</i>
+              <p>
+                Form H1 <span class="small-text-2"> (Annual Return) </span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseAnnualReturn" class="collapse pl-4" aria-labelledby="headingAnnualReturn"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnemployeesupload']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Form H1 Filing</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturns']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Form H1 Uploads</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnschedules']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Form H1 Schedules</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H1</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Reassessments</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessmentappeals']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Objections</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="">
+            <a class="pl-0 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+              <i class="nav-icon far fa-chart-bar">&nbsp;&nbsp;</i>
+              <p>
+                Form H3
+                <span class="small-text-2">(Annual Projections)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseOne" class="collapse pl-4" aria-labelledby="headingOne" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/uploadprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Upload Form H3</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/pendingprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Pending Form H3</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/approvedprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H3</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">DIRECT ASSESSMENT</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/filedeclaration']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>File Declaration</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/declarations']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-align-justify mr-2"></i>
+            <p>Declarations</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualschedules']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-clipboard-list mr-2"></i>
+            <p>Schedules</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualappeals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+       <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">MOTOR VEHICLE ADMINISTRATION</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/vioapprovals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>VIO Approvals</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Generate Documents</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">WITHHOLDING TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatewhtassessment']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">STAMP DUTY</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatestampassessment']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">CAPITAL GAIN TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatecapitalgainassessment']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">LAND USE CHARGE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatelandchargeassessment']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">BUSINESS PREMISES</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatebusinesspremisesassessment']" [routerLinkActive]="['active']"
+            class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Generate Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/businesspremisesassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">TELECOM</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-assessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-asset-values']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Asset Value</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+  </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMDA">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMDA"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MDA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMDA" class="collapse pl-4" aria-labelledby="headingMDA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/statemdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>State MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/statesupervisorymdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Supervisory MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/revenuecharts']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Revenue Charts</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/linkmdastorevenue']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Link/Add MDAs to Revenue</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Assessments & Fees</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Objections</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMVA">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMVA"
+        aria-expanded="false" aria-controls="collapseMVA">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MVA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMVA" class="collapse pl-4" aria-labelledby="headingMVA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Generate Documents</p>
+          </a>
+        </li>
+
+
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a class="collapsed pr-5 mt-2 mb-2 nav-link" style="cursor: pointer" [routerLink]="['/remindermanagement']"
+      [routerLinkActive]="['active']">
+      <i class="nav-icon fas fa-bell">&nbsp;&nbsp;</i>
+      <p>Reminder Management</p>
+    </a>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p class="pl-2">User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTCC">
+      <a class="pl-3 collapsed nav-link pr-4" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTCC"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon pr-1 fas fa-users">&nbsp;&nbsp;</i>
+        <p>Tax Clearance Certificate</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTCC" class="collapse pl-4" aria-labelledby="headingTCC" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapplication']" [routerLinkActive]="['active']" class="nav-link">
+            <p>TCC Application</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateawaitingapproval']" [routerLinkActive]="['active']"
+            class="nav-link">
+             <p>TCC Awaiting Approval</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapproved']" [routerLinkActive]="['active']" class="nav-link">
+            <p>TCC Approved</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificatedeclined']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">TCC Declined</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon fas fa-sign-out-alt"></i>
+      <p>Logout</p>
+    </a>
+  </li>
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!--  This Menu For VIEWER Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isViewer">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingTaxPayers">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseTaxPayers" aria-expanded="false" aria-controls="collapseTaxPayers">
+              <i class="nav-icon fab fa-cc-diners-club">&nbsp;&nbsp;</i>
+              <p>Tax Payers</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseTaxPayers" class="collapse pl-4" aria-labelledby="headingTaxPayers" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/corporates']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Corporates</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/individuals']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Individuals</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-city">&nbsp;&nbsp;</i>
+              <p>Assets</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets" class="collapse pl-4" aria-labelledby="headingAssets" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/businesses']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Businesses</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/buildings']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Buildings</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/lands']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Lands</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/vehicles']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Vehicles</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets-revenue4" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-align-right">&nbsp;&nbsp;</i>
+
+              <p>Revenue Stream</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets-revenue4" class="collapse pl-4" aria-labelledby="headingAssets"
+            data-parent="#accordion">
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">PAYE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingRemittance">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseRemittance" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon far fa-calendar-alt">&nbsp;&nbsp;</i>
+              <p>Monthly Remittance</p>
+              <i class="fas fa-angle-left right"></i>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseRemittance" class="collapse pl-4" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/employeeschedule']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Employees</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/schedules']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Schedules</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/assessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Assessments</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAnnualReturn">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAnnualReturn" aria-expanded="false" aria-controls="collapseAnnualReturn">
+              <i class="nav-icon fas fa-exchange-alt">&nbsp;&nbsp;</i>
+              <p>
+                Form H1 <span class="small-text-2">(Annual Return)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseAnnualReturn" class="collapse pl-4" aria-labelledby="headingAnnualReturn"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturns']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Form H1 Uploads</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnschedules']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Form H1 Schedules</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H1</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessments']" [routerLinkActive]="['active']" class="nav-link">
+                 <p>Reassessments</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessmentappeals']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Objections</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="">
+            <a class="pl-0 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+              <i class="nav-icon far fa-chart-bar">&nbsp;&nbsp;</i>
+              <p>
+                Form H3
+                <span class="small-text-2">(Annual Projections)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseOne" class="collapse pl-4" aria-labelledby="headingOne" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/pendingprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Pending Form H3</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/approvedprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H3</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">DIRECT ASSESSMENT</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualappeals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">MOTOR VEHICLE ADMINISTRATION</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/vioapprovals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>VIO Approvals</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Generate Documents</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">WITHHOLDING TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">STAMP DUTY</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">CAPITAL GAIN TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">LAND USE CHARGE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">BUSINESS PREMISES</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/businesspremisesassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">TELECOM</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-assessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-asset-values']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Asset Value</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+  </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMDA">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMDA"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MDA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMDA" class="collapse pl-4" aria-labelledby="headingMDA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/statemdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>State MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/statesupervisorymdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Supervisory MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/revenuecharts']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Revenue Charts</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/linkmdastorevenue']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Link/Add MDAs to Revenue</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Assessments & Fees</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Objections</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p class="pl-0">User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTCC">
+      <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTCC"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon pr-1 fas fa-users">&nbsp;&nbsp;</i>
+        <p>Tax Clearance Certificate</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTCC" class="collapse pl-4" aria-labelledby="headingTCC" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateawaitingapproval']" [routerLinkActive]="['active']"
+            class="nav-link">
+            <p>TCC Awaiting Approval</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapproved']" [routerLinkActive]="['active']" class="nav-link">
+            <p>TCC Approved</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificatedeclined']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">TCC Declined</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon pr-0 fas fa-sign-out-alt ml-1"></i>
+
+      <p>Logout</p>
+    </a>
+  </li>
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!--  This Menu For EXECUTIVE CHAIRMAN Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isExecutiveChairman">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingTaxPayers">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseTaxPayers" aria-expanded="false" aria-controls="collapseTaxPayers">
+              <i class="nav-icon fab fa-cc-diners-club">&nbsp;&nbsp;</i>
+              <p>Tax Payers</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseTaxPayers" class="collapse pl-4" aria-labelledby="headingTaxPayers" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/corporates']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Corporates</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/individuals']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Individuals</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-city">&nbsp;&nbsp;</i>
+              <p>Assets</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets" class="collapse pl-4" aria-labelledby="headingAssets" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/businesses']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-sitemap"></i> -->
+                  <p>Businesses</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/buildings']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Buildings</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/lands']" [routerLinkActive]="['active']" class="nav-link">
+                  <!-- <i class="nav-icon fas fa-columns"></i> -->
+                  <p>Lands</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/vehicles']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Vehicles</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+       <li id="accordion" class="">
+          <div class="nav-item" id="headingAssets">
+            <a class="pl-4 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAssets-revenue4" aria-expanded="false" aria-controls="collapseAssets">
+              <i class="nav-icon fas fa-align-right">&nbsp;&nbsp;</i>
+
+              <p>Revenue Stream</p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+
+          <div id="collapseAssets-revenue4" class="collapse pl-4" aria-labelledby="headingAssets"
+            data-parent="#accordion">
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">PAYE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingRemittance">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseRemittance" aria-expanded="false" aria-controls="collapseTwo">
+              <i class="nav-icon far fa-calendar-alt">&nbsp;&nbsp;</i>
+              <p>Monthly Remittance</p>
+              <i class="fas fa-angle-left right"></i>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseRemittance" class="collapse pl-4" aria-labelledby="headingRemittance"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/schedules']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Schedules</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/assessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Assessments</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="headingAnnualReturn">
+            <a class="pl-0 collapsed pr-5 nav-link" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseAnnualReturn" aria-expanded="false" aria-controls="collapseAnnualReturn">
+              <i class="nav-icon fas fa-exchange-alt">&nbsp;&nbsp;</i>
+              <p>
+                Form H1 <span class="small-text-2">(Annual Return)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseAnnualReturn" class="collapse pl-4" aria-labelledby="headingAnnualReturn"
+            data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturns']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Form H1 Uploads</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnschedules']" [routerLinkActive]="['active']" class="nav-link">
+                   <p>Form H1 Schedules</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/annualreturnassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H1</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessments']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Reassessments</p>
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a [routerLink]="['/reassessmentappeals']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Objections</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li id="accordion" class="">
+          <div class="nav-item" id="">
+            <a class="pl-0 collapsed nav-link pr-5" style="cursor: pointer" data-toggle="collapse"
+              data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+              <i class="nav-icon far fa-chart-bar">&nbsp;&nbsp;</i>
+              <p>
+                Form H3
+                <span class="small-text-2">(Annual Projections)</span>
+              </p>
+              <i class="fas fa-angle-left right"></i>
+            </a>
+          </div>
+          <div id="collapseOne" class="collapse pl-4" aria-labelledby="headingOne" data-parent="#accordion">
+            <ul class="nav nav-pills nav-sidebar flex-column">
+              <li class="nav-item">
+                <a [routerLink]="['/pendingprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Pending Form H3</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a [routerLink]="['/approvedprojection']" [routerLinkActive]="['active']" class="nav-link">
+                  <p>Filed Form H3</p>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a class="nav-link2">
+            <p class="">
+              <span class="line-cls"></span>
+              <span class="for-text">DIRECT ASSESSMENT</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/individualappeals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+         <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">MOTOR VEHICLE ADMINISTRATION</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/numberplateinventory']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-file-medical-alt mr-2"></i>
+            <p>Number Plate Inventory</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mvaassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/assessvehicle']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Assess Vehicle</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/vioapprovals']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>VIO Approvals</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/generatedocuments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Generate Documents</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">WITHHOLDING TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/whtobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">STAMP DUTY</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/stampobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">CAPITAL GAIN TAX</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/capitalgainobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">LAND USE CHARGE</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/landchargeobjections']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Objections</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">BUSINESS PREMISES</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/businesspremisesassessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessments</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link2">
+            <p class="mt-3">
+              <span class="line-cls"></span>
+              <span class="for-text">TELECOM</span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-assessments']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-columns mr-2"></i>
+            <p>Assessment</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/telecom-asset-values']" [routerLinkActive]="['active']" class="nav-link pl-0">
+            <i class="nav-icon fas fa-project-diagram mr-2"></i>
+            <p>Asset Value</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="">
+            <p class="p-cls">
+              <span class="line-cls"></span>
+              <span class="for-text"></span>
+              <span class="line-cls"></span>
+            </p>
+          </a>
+        </li>
+
+  </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingMDA">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMDA"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MDA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMDA" class="collapse pl-4" aria-labelledby="headingMDA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/statemdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>State MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/statesupervisorymdas']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Supervisory MDAs</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/revenuecharts']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Revenue Charts</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/linkmdastorevenue']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Link/Add MDAs to Revenue</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaassessments']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">Assessments & Fees</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/mdaobjections']" [routerLinkActive]="['active']" class="nav-link">
+            <p>Objections</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p class="pl-0">User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/viewreports']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon pr-0 fas fa-file-alt ml-1"></i>
+      <p>Reports</p>
+    </a>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTCC">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTCC"
+        aria-expanded="false" aria-controls="collapseTCC">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p>Tax Clearance Certificate</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTCC" class="collapse pl-4" aria-labelledby="headingTCC" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateawaitingapproval']" [routerLinkActive]="['active']"
+            class="nav-link">
+            <p>TCC Awaiting Approval</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificateapproved']" [routerLinkActive]="['active']" class="nav-link">
+            <p>TCC Approved</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/taxclearancecertificatedeclined']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">TCC Declined</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon pr-0 fas fa-sign-out-alt ml-1"></i>
+
+      <p>Logout</p>
+    </a>
+  </li>
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+
+<!--  This Menu For VEHICLE INSPECTION OFFICER Role -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4" *ngIf="isInspectionOfficer">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-2 d-flex">
+      <a class="image" [routerLink]="['/dashboard']">
+        <img src="assets/dist/img/admin-logo.png" class="img-dashboard-logo img-fluid" alt="User Image" />
+      </a>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item has-treeview menu-open">
+          <a [routerLink]="['/dashboard']" [routerLinkActive]="['active']" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+
+   <li id="accordion" class="">
+    <div class="nav-item" id="headingMVA">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseMVA"
+        aria-expanded="false" aria-controls="collapseMVA">
+        <i class="nav-icon fas fa-university">&nbsp;&nbsp;</i>
+        <p>MVA Service</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseMVA" class="collapse pl-4" aria-labelledby="headingMVA" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/viopage']" [routerLinkActive]="['active']" class="nav-link">
+            <p class="">VIO Approvals</p>
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </li>
+
+  <li id="accordion" class="">
+    <div class="nav-item" id="headingTwo">
+      <a class="collapsed nav-link pr-5 ml-2" style="cursor: pointer" data-toggle="collapse" data-target="#collapseTwo"
+        aria-expanded="false" aria-controls="collapseTwo">
+        <i class="nav-icon fas fa-users">&nbsp;&nbsp;</i>
+        <p class="pl-0">User Management</p>
+        <i class="fas fa-angle-left right"></i>
+      </a>
+    </div>
+
+    <div id="collapseTwo" class="collapse pl-4" aria-labelledby="headingTwo" data-parent="#accordion">
+      <ul class="nav nav-pills nav-sidebar flex-column">
+        <li class="nav-item">
+          <a [routerLink]="['/myprofile', userID]" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-user-cog"></i> -->
+            <p>My Profile</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a [routerLink]="['/changepassword']" [routerLinkActive]="['active']" class="nav-link">
+            <!-- <i class="nav-icon fas fa-lock"></i> -->
+            <p>Change Password</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a [routerLink]="['/logout']" [routerLinkActive]="['active']" class="nav-link">
+      <i class="nav-icon pr-0 fas fa-sign-out-alt ml-1"></i>
+
+      <p>Logout</p>
+    </a>
+  </li>
+  </ul>
+  </nav>
+  <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>

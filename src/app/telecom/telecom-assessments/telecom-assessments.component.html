@@ -1,0 +1,191 @@
+<div class="content-wrapper dashboard-fit">
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="m-0 text-dark">Telecom Assessment Dashboard</h1>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+      <div class="card card-primary h-100">
+        <div class="card-header">
+          <h3 class="card-title">Telecom Revenue KPIs</h3>
+        </div>
+        <div class="card-body compact-body">
+          <div class="row mb-2">
+            <div class="col-12 col-md-3 mt-1">
+              <label class="font-weight-bold">Filter Period</label>
+              <select class="form-control" [ngModel]="selectedPreset" (ngModelChange)="onPresetChange($event)">
+                <option value="last_day">Last Day</option>
+                <option value="last_week">Last Week</option>
+                <option value="last_month">Last Month</option>
+                <option value="date_range">Date Range</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3 mt-1" *ngIf="selectedPreset === 'date_range'">
+              <label class="font-weight-bold">Start Date</label>
+              <input type="date" class="form-control" [(ngModel)]="startDate" (change)="onDateRangeChange()" />
+            </div>
+
+            <div class="col-12 col-md-3 mt-1" *ngIf="selectedPreset === 'date_range'">
+              <label class="font-weight-bold">End Date</label>
+              <input type="date" class="form-control" [(ngModel)]="endDate" (change)="onDateRangeChange()" />
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12 col-md-4 mt-1">
+              <div class="kpi-card bg-total">
+                <div class="kpi-title">Total Tax Revenue Collected</div>
+                <div class="kpi-value">₦{{ totalTaxRevenueCollected | number: '1.0-0' }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4 mt-1">
+              <div class="kpi-card bg-prepaid">
+                <div class="kpi-title">Tax Revenue by Type: Prepaid</div>
+                <div class="kpi-value">₦{{ prepaidRevenue | number: '1.0-0' }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4 mt-1">
+              <div class="kpi-card bg-postpaid">
+                <div class="kpi-title">Tax Revenue by Type: Postpaid</div>
+                <div class="kpi-value">₦{{ postpaidRevenue | number: '1.0-0' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12 col-md-3 mt-1">
+              <div class="kpi-card bg-info-kpi">
+                <div class="kpi-title">Average Tax Per User</div>
+                <div class="kpi-value">₦{{ averageTaxPerUser | number: '1.0-0' }}</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-3 mt-1">
+              <div class="kpi-card bg-neutral-kpi">
+                <div class="kpi-title">Tax Revenue vs Forecast</div>
+                <div class="kpi-value">{{ revenueVsForecastPercent | number: '1.1-1' }}%</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-3 mt-1">
+              <div class="kpi-card bg-growth-kpi">
+                <div class="kpi-title">Monthly Growth Revenue</div>
+                <div class="kpi-value">{{ monthlyGrowthPercent | number: '1.1-1' }}%</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-3 mt-1">
+              <div class="kpi-card bg-growth-kpi-dark">
+                <div class="kpi-title">Quarterly Growth Revenue</div>
+                <div class="kpi-value">{{ quarterlyGrowthPercent | number: '1.1-1' }}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12 col-md-6">
+              <div class="card card-outline card-secondary slim-card">
+                <div class="card-header py-2">
+                  <h3 class="card-title">Tax Revenue by Type</h3>
+                </div>
+                <div class="card-body py-2">
+                  <div class="type-row">
+                    <span>Prepaid</span>
+                    <strong>₦{{ prepaidRevenue | number: '1.0-0' }}</strong>
+                  </div>
+                  <div class="progress mb-2">
+                    <div
+                      class="progress-bar bg-prepaid-bar"
+                      role="progressbar"
+                      [style.width.%]="totalTaxRevenueCollected ? (prepaidRevenue * 100 / totalTaxRevenueCollected) : 0"
+                    ></div>
+                  </div>
+
+                  <div class="type-row">
+                    <span>Postpaid</span>
+                    <strong>₦{{ postpaidRevenue | number: '1.0-0' }}</strong>
+                  </div>
+                  <div class="progress">
+                    <div
+                      class="progress-bar bg-postpaid-bar"
+                      role="progressbar"
+                      [style.width.%]="totalTaxRevenueCollected ? (postpaidRevenue * 100 / totalTaxRevenueCollected) : 0"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="card card-outline card-secondary slim-card">
+                <div class="card-header py-2">
+                  <h3 class="card-title">Tax Revenue by Category</h3>
+                </div>
+                <div class="card-body py-2">
+                  <div class="type-row" *ngFor="let item of categoryTotals | slice:0:4">
+                    <span>{{ item.category }}</span>
+                    <strong>₦{{ item.amount | number: '1.0-0' }}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-outline card-secondary slim-card">
+            <div class="card-header py-2">
+              <h3 class="card-title">Compliance APIs</h3>
+            </div>
+            <div class="card-body py-2">
+              <div class="metric-grid">
+                <div class="metric-chip">
+                  <span>Filing Compliance</span>
+                  <strong>{{ filingComplianceRate | number: '1.1-1' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Payment Compliance Rate</span>
+                  <strong>{{ paymentComplianceRate | number: '1.1-1' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Overdue Filings</span>
+                  <strong>{{ overdueFilings }}</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Audit Compliance Rate</span>
+                  <strong>{{ auditComplianceRate | number: '1.1-1' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Subscriber Churn Rate</span>
+                  <strong>{{ subscriberChurnRate | number: '1.2-2' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Subscriber Growth Rate</span>
+                  <strong>{{ subscriberGrowthRate | number: '1.2-2' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Active Tax Accounts</span>
+                  <strong>{{ activeTaxAccounts }}</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Average Time To Collect</span>
+                  <strong>{{ averageTimeToCollect | number: '1.1-1' }} days</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>All-Time Payment Rate</span>
+                  <strong>{{ allTimePaymentRate | number: '1.1-1' }}%</strong>
+                </div>
+                <div class="metric-chip">
+                  <span>Days Sales Outstanding</span>
+                  <strong>{{ daysSalesOutstandingTaxes | number: '1.1-1' }} days</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
